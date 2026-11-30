@@ -115,5 +115,13 @@
     "tags": ["Full-stack", "Artificial Intelligence", "Harness Engineer", "typescript", "react", "Django", "postgresql", "sdd", "Machine Learning", "Python"],
     "blurb": "Building the 4th industrial revolution.",
     "links": [{ "url": "https://salimdellali.com", "type": "referred" }]
+  },
+  {
+    "name": "Momen Ali",
+    "website": "https://momenali.com/",
+    "role": "Computer Systems Engineering @ Carleton University",
+    "location": "Ottawa, ON",
+    "tags": ["embedded", "real-time", "systems", "c/c++", "c#", "java", "typescript", "python", "developer-tools", "apis"],
+    "blurb": "I build application software and real-time/embedded systems."
   }
 ]
