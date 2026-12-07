@@ -2,15 +2,26 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BcoLogo from "../components/BcoLogo.astro";
 import { members } from "../lib/members";
+import { safeJson } from "../lib/safe-json";
 
-// The ordered ring, inlined for the client redirect logic.
+// The ordered ring, inlined for the client redirect logic. Serialized as JSON
+// rather than define:vars so `<`, `>`, `&`, and U+2028/U+2029 in a website
+// can't break out of the script element.
 const navList = members.map((m) => ({ origin: m.origin, website: m.website }));
 ---
 
 <BaseLayout title="Hopping around the ring" noindex bare>
-  <script is:inline define:vars={{ navList }}>
+  <script
+    type="application/json"
+    id="nav-data"
+    is:inline
+    set:html={safeJson(navList)}
+  />
+  <script is:inline>
     // Resolve the prev / next / random hop as early as possible.
     (function () {
+      var dataEl = document.getElementById("nav-data");
+      var navList = JSON.parse((dataEl && dataEl.textContent) || "[]");
       var params = new URLSearchParams(location.search);
       var dir = (params.get("dir") || "next").toLowerCase();
       var site = params.get("site") || document.referrer || "";

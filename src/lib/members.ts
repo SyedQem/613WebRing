@@ -9,12 +9,36 @@
 import { z } from "zod";
 import rawMembers from "../data/members.json";
 
+/**
+ * Free-text member fields. `<` and `>` are rejected so a value can't carry
+ * markup into a page that inlines member data.
+ */
+function plainText(max: number, min?: number) {
+  const schema = z.string().trim().max(max);
+  const bounded = min ? schema.min(min) : schema;
+  return bounded.refine((value) => !/[<>]/.test(value), {
+    message: "cannot contain < or >",
+  });
+}
+
 const httpsUrl = z
   .string()
   .trim()
   .url({ message: "must be a full URL, e.g. https://your-site.com" })
-  .refine((u) => /^https?:\/\//i.test(u), {
-    message: "must start with http:// or https://",
+  .refine(
+    (value) => {
+      if (!/^https?:\/\//i.test(value)) return false;
+      try {
+        const url = new URL(value);
+        return url.protocol === "http:" || url.protocol === "https:";
+      } catch {
+        return false;
+      }
+    },
+    { message: "must start with http:// or https://" },
+  )
+  .refine((value) => !/[<>\u0000-\u001f\u2028\u2029]/.test(value), {
+    message: "cannot contain <, >, or control characters",
   });
 
 /**
@@ -38,17 +62,17 @@ const linkSchema = z.union([
 
 export const memberSchema = z.object({
   /** Display name. Required. */
-  name: z.string().trim().min(1).max(80),
+  name: plainText(80, 1),
   /** Personal website. Required, must be a full http(s) URL. */
   website: httpsUrl,
   /** Optional title / affiliation, e.g. "SWE @ Shopify" or "Student · uOttawa". */
-  role: z.string().trim().max(100).optional(),
+  role: plainText(100).optional(),
   /** Optional Ottawa neighbourhood or "Ottawa, ON". */
-  location: z.string().trim().max(60).optional(),
+  location: plainText(60).optional(),
   /** Optional tags used by search & filtering. */
-  tags: z.array(z.string().trim().min(1).max(24)).max(10).optional(),
+  tags: z.array(plainText(24, 1)).max(10).optional(),
   /** Optional one-line bio (keep it short). */
-  blurb: z.string().trim().max(200).optional(),
+  blurb: plainText(200).optional(),
   /** Optional avatar image URL. */
   avatar: httpsUrl.optional(),
   /** Optional links to other ring members (URL or `{ url, type }`). */
