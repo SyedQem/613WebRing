@@ -9,49 +9,35 @@
 
 <script>
   import { RainEngine } from "./motion/rainEngine";
+  import {
+    motionOn,
+    onMotionChange,
+    osReducedMotion,
+  } from "../lib/motion-pref";
 
   const canvas = document.getElementById(
     "ascii-field",
   ) as HTMLCanvasElement | null;
 
   if (canvas) {
-    const osReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    let engine: RainEngine | null = null;
-    const builtWithMotion =
-      document.documentElement.classList.contains("motion");
-    try {
-      engine = new RainEngine(canvas, osReduced || !builtWithMotion);
-    } catch {
-      // No 2D context. The page still reads without the rain.
-      engine = null;
-    }
+    // Subscribed before the idle wait, so a Pause during that delay is kept.
+    let wantMotion = motionOn() && !osReducedMotion();
+    let field: RainEngine | null = null;
+    onMotionChange((on) => {
+      wantMotion = on && !osReducedMotion();
+      field?.setMotion(wantMotion);
+    });
+
     const boot = () => {
-      if (!engine) return;
-      const field = engine;
-      field.start();
-      // One listener. A class change that does not flip motion (the boot
-      // overlay, for example) must not redraw the rain.
-      let motion = builtWithMotion;
-      const watch = new MutationObserver(() => {
-        const next = document.documentElement.classList.contains("motion");
-        if (next === motion) return;
-        motion = next;
-        field.setMotion(next);
-      });
-      watch.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ["class"],
-      });
-      // Honour a Pause that landed during the idle delay. Skip the redraw
-      // when the class still matches the state the engine was built with.
-      const now = document.documentElement.classList.contains("motion");
-      if (now !== motion) {
-        motion = now;
-        field.setMotion(now);
+      try {
+        field = new RainEngine(canvas, !wantMotion);
+      } catch {
+        // No 2D context. The page still reads without the rain.
+        return;
       }
+      field.start();
     };
+
     if ("requestIdleCallback" in window) {
       window.requestIdleCallback(boot, { timeout: 1200 });
     } else {
