@@ -6,6 +6,8 @@
 /vercel.json @SyedQem
 /src/pages/nav.astro @SyedQem
 /src/lib/members.ts @SyedQem
+/src/components/EmbedSnippet.astro @SyedQem
+/.github/workflows/ @SyedQem
 
 # Last match wins. Keeping this file owned means the lines above cannot be
 # deleted without the same review.

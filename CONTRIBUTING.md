@@ -152,7 +152,9 @@ request, and do not fold it into an unrelated edit.
 
 `vercel.json`, `src/pages/nav.astro`, and `src/lib/members.ts` control
 redirects and the ring navigator, which is where a visitor lands after they
-leave a member site. Treat edits there with the same care.
+leave a member site. `src/components/EmbedSnippet.astro` is the snippet
+members copy onto their sites. `.github/workflows/` is the CI that checks
+those changes. Treat edits there with the same care.
 
 ## Leaving the ring
 
