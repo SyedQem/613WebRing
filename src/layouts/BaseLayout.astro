@@ -34,7 +34,6 @@ const favicon = await getImage({
   height: 96,
   format: "png",
   fit: "contain",
-  background: "#080808",
 });
 
 const pageTitle = title
@@ -73,7 +72,12 @@ const ogImage = new URL(image, SITE_URL).href;
     <meta name="twitter:image" content={ogImage} />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href={favicon.src} sizes="96x96" />
+    <link
+      rel="icon"
+      type="image/png"
+      href={favicon.src}
+      sizes={`${favicon.attributes.width}x${favicon.attributes.height}`}
+    />
 
     <!-- Fonts: self-hosted (see `fonts` in astro.config.mjs). All three are
          preloaded. JetBrains Mono paints the boot canvas and the ring.

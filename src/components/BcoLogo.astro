@@ -18,9 +18,14 @@ const {
   alt = "Builders Collective Ottawa",
 } = Astro.props;
 
-/** The source is 612px wide. Never ask the optimizer for a larger file. */
+/**
+ * The source is 612px wide. The 2x candidate is capped at that width, so a
+ * 440px hero still gets a sharper file on a retina screen.
+ * public/bco-logo.png must stay byte-for-byte the same. CI compares them.
+ */
 const width = Math.min(size, logo.width);
-const densities = width * 2 <= logo.width ? [1, 2] : [1];
+const retina = Math.min(width * 2, logo.width);
+const widths = retina > width ? [width, retina] : [width];
 ---
 
 <Image
@@ -28,7 +33,8 @@ const densities = width * 2 <= logo.width ? [1, 2] : [1];
   src={logo}
   alt={alt}
   width={width}
-  densities={densities}
+  widths={widths}
+  sizes={`${width}px`}
   loading="eager"
   decoding="async"
 />

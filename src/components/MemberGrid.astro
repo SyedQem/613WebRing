@@ -81,7 +81,7 @@ const searchList = members.map((m) => ({
       }
     </div>
 
-    <p class="md-count" id="member-count" role="status" aria-live="polite">
+    <p class="md-count" id="member-count" role="status">
       Showing all {memberCount} sites
     </p>
 
@@ -221,21 +221,38 @@ const searchList = members.map((m) => ({
     let fusePromise: Promise<import("fuse.js").default<Entry>> | null = null;
     const getFuse = () => {
       if (!fusePromise) {
-        fusePromise = import("fuse.js").then(({ default: Fuse }) => {
-          return new Fuse(entries, {
-            keys: [
-              { name: "name", weight: 3 },
-              { name: "role", weight: 2 },
-              { name: "tags", weight: 2 },
-              { name: "domain", weight: 1 },
-              { name: "blurb", weight: 1 },
-            ],
-            threshold: 0.38,
-            ignoreLocation: true,
+        fusePromise = import("fuse.js")
+          .then(({ default: Fuse }) => {
+            return new Fuse(entries, {
+              keys: [
+                { name: "name", weight: 3 },
+                { name: "role", weight: 2 },
+                { name: "tags", weight: 2 },
+                { name: "domain", weight: 1 },
+                { name: "blurb", weight: 1 },
+              ],
+              threshold: 0.38,
+              ignoreLocation: true,
+            });
+          })
+          .catch((err) => {
+            fusePromise = null;
+            throw err;
           });
-        });
       }
       return fusePromise;
+    };
+
+    const substringMatches = (q: string) => {
+      const needle = q.toLowerCase();
+      const ids = new Set<string>();
+      for (const card of cards) {
+        if ((card.dataset.search || "").includes(needle)) {
+          const id = card.dataset.id || "";
+          if (id) ids.add(id);
+        }
+      }
+      return ids;
     };
 
     let query = "";
@@ -245,10 +262,14 @@ const searchList = members.map((m) => ({
     const apply = async () => {
       const gen = ++generation;
       const q = query.trim();
-      const matchIds =
-        q.length > 0
-          ? new Set((await getFuse()).search(q).map((r) => r.item.id))
-          : null;
+      let matchIds: Set<string> | null = null;
+      if (q.length > 0) {
+        try {
+          matchIds = new Set((await getFuse()).search(q).map((r) => r.item.id));
+        } catch {
+          matchIds = substringMatches(q);
+        }
+      }
       if (gen !== generation) return;
 
       let visible = 0;
@@ -269,6 +290,11 @@ const searchList = members.map((m) => ({
           : `Showing ${visible} of ${total} sites`;
     };
 
+    const prefetch = () => {
+      void getFuse().catch(() => {});
+    };
+    input.addEventListener("focus", prefetch);
+    input.addEventListener("pointerenter", prefetch);
     input.addEventListener("input", () => {
       query = input.value;
       void apply();
