@@ -78,16 +78,29 @@ function parallax(lenis: Lenis) {
   update();
 }
 
+/**
+ * Same-page anchor links. Lenis scrolls smoothly, and keyboard focus moves to
+ * the destination. Otherwise "Skip to content" scrolls the page but leaves the
+ * next Tab press back in the header.
+ */
 function anchorScroll(lenis: Lenis) {
   document.querySelectorAll<HTMLAnchorElement>('a[href*="#"]').forEach((a) => {
     const url = new URL(a.href, location.href);
     if (url.pathname !== location.pathname || !url.hash) return;
     a.addEventListener("click", (e) => {
-      const target = document.querySelector(url.hash);
+      let target: HTMLElement | null = null;
+      try {
+        target = document.querySelector<HTMLElement>(url.hash);
+      } catch {
+        return;
+      }
       if (!target) return;
       e.preventDefault();
-      lenis.scrollTo(target as HTMLElement, { offset: -88 });
+      if (!target.hasAttribute("tabindex"))
+        target.setAttribute("tabindex", "-1");
+      lenis.scrollTo(target, { offset: -88 });
       history.pushState(null, "", url.hash);
+      target.focus({ preventScroll: true });
     });
   });
 }
