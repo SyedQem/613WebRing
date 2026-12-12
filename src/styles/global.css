@@ -144,6 +144,11 @@ h4 {
   outline-offset: 3px;
   border-radius: 4px;
 }
+/* Skip-to-content and other programmatic jumps focus a large region
+   (main, and any hash target). Don't draw a box around the whole region. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
 
 ::selection {
   background: var(--accent);
