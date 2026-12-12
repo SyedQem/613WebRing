@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Check widget v1 integrity
+        run: node scripts/check-widget-sri.mjs
       # `astro build` runs the Zod schema in src/lib/members.ts, so an invalid
       # member entry (missing field, bad URL, broken JSON) fails the PR here
       # with a clear, pointed error message.

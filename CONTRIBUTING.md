@@ -102,14 +102,16 @@ footer. Pick one:
 
 `/widget.js` stays the compatibility URL and can change. To pin this snapshot,
 use `/widget/v1.js` with the integrity hash. Do not edit `v1.js` after publish.
-A later change gets a new file, such as `v2.js`.
+A later change gets a new file, such as `v2.js`. The digest is
+`WIDGET_V1_INTEGRITY` in `src/consts.ts`. CI checks that constant against
+`public/widget/v1.js`.
 
 ```html
 <!-- 613 Webring, pinned -->
 <div id="webring-613"></div>
 <script
   src="https://www.613webring.ca/widget/v1.js"
-  integrity="sha384-BqJgsF8umfPsaWCn0FY253zXXcNv0jZFw4/cOhZnTs+qFgDhbWEfKQlikGFBOBM3"
+  integrity="sha384-Tob0kx5Hzw/IoQL7cgHJlRjZymDcrUA2vF3WOlQ/FQIwnw/tm0x1H697oViClPlr"
   crossorigin="anonymous"
   defer
 ></script>
