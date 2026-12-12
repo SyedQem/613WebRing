@@ -91,6 +91,8 @@ const ogImage = new URL(image, SITE_URL).href;
           var root = document.documentElement;
           var paused = false;
           try {
+            // Same string as MOTION_KEY in src/lib/motion-pref.ts ("613:motion").
+            // This script is inline, so it cannot import that constant.
             paused = localStorage.getItem("613:motion") === "off";
           } catch (e) {}
           if (paused) root.setAttribute("data-motion-user", "off");

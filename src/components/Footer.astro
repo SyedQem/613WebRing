@@ -208,6 +208,10 @@ const year = new Date().getFullYear();
     border-radius: 999px;
     cursor: pointer;
   }
+  /* display: inline-flex above beats the UA rule for [hidden]. */
+  .motion-toggle[hidden] {
+    display: none;
+  }
   .motion-toggle:hover {
     color: var(--text);
     border-color: var(--text-muted);
