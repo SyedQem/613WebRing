@@ -102,8 +102,8 @@
       ";color:" +
       fg +
       "}" +
-      // Member sites do not load this site's fonts. The family name is only
-      // a preference; the generic monospace face is what actually paints.
+      // Member sites do not load this font. ui-monospace paints first on
+      // Apple. A local JetBrains Mono still wins where that generic is missing.
       ".wr .arrow{font-family:ui-monospace,'JetBrains Mono',monospace;font-size:12px;font-weight:600;letter-spacing:.02em;color:" +
       muted +
       "}" +
@@ -111,8 +111,8 @@
       fg +
       "}" +
       ".wr .mid{font-weight:600;letter-spacing:-.01em;padding-inline:.15rem .25rem}" +
-      // Same as .arrow: member sites do not load JetBrains Mono. The name is
-      // only a preference over the generic monospace face.
+      // Same as .arrow: ui-monospace paints first on Apple, and a local
+      // JetBrains Mono still wins where that generic is missing.
       ".wr .mid b{font-family:ui-monospace,'JetBrains Mono',monospace;font-weight:700}" +
       ".wr .dice{font-family:ui-monospace,monospace;font-size:13px;color:" +
       muted +

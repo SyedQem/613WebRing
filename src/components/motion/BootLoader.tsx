@@ -110,9 +110,13 @@ export default function BootLoader() {
       return mask.data[my * maskSize + mx];
     };
 
-    const start = performance.now();
+    // Set on the first frame after the mask and font are ready. Starting the
+    // clock here, before that wait, would count a slow font load as decode
+    // time and skip the animation.
+    let start = 0;
     const draw = (now: number) => {
       if (disposed) return;
+      if (!start) start = now;
       const p = Math.min((now - start) / DURATION, 1);
       const ep = easeOutCubic(p);
       progress.set(ep);

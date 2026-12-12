@@ -63,8 +63,9 @@ const ogImage = new URL(image, SITE_URL).href;
     <link rel="icon" type="image/png" href="/bco-logo.png" />
 
     <!-- Fonts: self-hosted (see `fonts` in astro.config.mjs). All three are
-         preloaded. JetBrains Mono paints the boot canvas and the 613 ring,
-         so it has to be ready with the first frame, not after. -->
+         preloaded. JetBrains Mono paints the boot canvas and the ring.
+         Space Grotesk stays preloaded too: throttled mobile LCP is the logo
+         image, and leaving the heading face out did not make it arrive sooner. -->
     <Font cssVariable="--font-inter" preload />
     <Font cssVariable="--font-space-grotesk" preload />
     <Font cssVariable="--font-jetbrains-mono" preload />
