@@ -6,6 +6,8 @@
 /vercel.json @SyedQem
 /src/pages/nav.astro @SyedQem
 /src/lib/members.ts @SyedQem
+# Hop math for the ring.
+/src/lib/ring.ts @SyedQem
 /src/lib/safe-json.ts @SyedQem
 /src/components/EmbedSnippet.astro @SyedQem
 /src/layouts/BaseLayout.astro @SyedQem
