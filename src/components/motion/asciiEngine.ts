@@ -9,6 +9,7 @@
  * reads `window.lenis.velocity` when present.
  */
 import type { Mask } from "../../lib/ascii-mask";
+import { canvasFontStack, loadCanvasFont } from "../../lib/canvas-font";
 
 export type AsciiOptions = {
   canvas: HTMLCanvasElement;
@@ -59,6 +60,8 @@ export class AsciiEngine {
   private running = false;
   private mouse = { x: -1, y: -1, on: false };
   private ro?: ResizeObserver;
+  private disposed = false;
+  private fontsReady = false;
 
   constructor(opts: AsciiOptions) {
     this.o = {
@@ -96,16 +99,28 @@ export class AsciiEngine {
       this.o.canvas.addEventListener("pointermove", this.onPointerMove);
       this.o.canvas.addEventListener("pointerleave", this.onPointerLeave);
     }
-    if (this.o.reducedMotion) {
-      this.draw(0);
-      return;
-    }
-    this.running = true;
-    this.last = performance.now();
-    this.raf = requestAnimationFrame(this.frame);
+    // The registered mono family is a generated name. Wait for it before the
+    // first fillText, or the glyphs paint in the generic face and stay there.
+    void loadCanvasFont(
+      "--font-jetbrains-mono",
+      'ui-monospace, "JetBrains Mono", monospace',
+    ).then(() => {
+      if (this.disposed) return;
+      this.fontsReady = true;
+      this.applyFont();
+      if (this.o.reducedMotion) {
+        this.draw(0);
+        return;
+      }
+      if (document.hidden) return;
+      this.running = true;
+      this.last = performance.now();
+      this.raf = requestAnimationFrame(this.frame);
+    });
   }
 
   destroy() {
+    this.disposed = true;
     this.running = false;
     cancelAnimationFrame(this.raf);
     this.ro?.disconnect();
@@ -115,7 +130,7 @@ export class AsciiEngine {
   }
 
   private onVisibility() {
-    if (this.o.reducedMotion) return;
+    if (this.o.reducedMotion || !this.fontsReady) return;
     if (document.hidden) {
       this.running = false;
       cancelAnimationFrame(this.raf);
@@ -149,7 +164,7 @@ export class AsciiEngine {
     for (let i = 0; i < this.seeds.length; i++) this.seeds[i] = Math.random();
 
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.ctx.font = `${this.o.cell * 0.92}px ui-monospace, "JetBrains Mono", "Cascadia Code", monospace`;
+    this.applyFont();
     this.ctx.textBaseline = "top";
 
     if (this.o.getMask) {
@@ -166,6 +181,14 @@ export class AsciiEngine {
     }
 
     if (this.o.reducedMotion) this.draw(0);
+  }
+
+  private applyFont() {
+    const stack = canvasFontStack(
+      "--font-jetbrains-mono",
+      'ui-monospace, "JetBrains Mono", monospace',
+    );
+    this.ctx.font = `${this.o.cell * 0.92}px ${stack}`;
   }
 
   private maskAt(col: number, row: number): number {
