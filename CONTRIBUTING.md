@@ -51,7 +51,7 @@ Open [`src/data/members.json`](./src/data/members.json) and add an object to the
 | `website`  |    ✅    | Full URL to your personal site, starting with `https://`. The ring matches by host only: `www`, `http`/`https`, and any path are ignored.                                          |
 | `role`     |    —     | Title or affiliation, e.g. `"SWE @ Shopify"` (max 100 chars).                                                                                                                      |
 | `location` |    —     | Ottawa neighbourhood or `"Ottawa, ON"` (max 60 chars).                                                                                                                             |
-| `tags`     |    —     | Up to 10 short keywords — your stack, interests.                                                                                                                                   |
+| `tags`     |    —     | Up to 10 short keywords. Lowercased, spaces become hyphens, no commas, and a few aliases (`fullstack` is `full-stack`).                                                            |
 | `blurb`    |    —     | One short line about what you build (max 200 chars).                                                                                                                               |
 | `avatar`   |    —     | URL to a square image. If omitted, we generate a tidy monogram.                                                                                                                    |
 | `links`    |    —     | Up to 10 links to other ring members you're connected to. Each is either a plain URL or `{ "url": …, "type": … }`. Shown on the [network page](https://www.613webring.ca/network). |

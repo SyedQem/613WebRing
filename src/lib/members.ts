@@ -107,6 +107,23 @@ const linkSchema = z.union(
   { error: linkUnionMessage },
 );
 
+/** Canonical spellings so near-duplicate tags share one chip. */
+const TAG_ALIASES: Record<string, string> = {
+  fullstack: "full-stack",
+  "react.js": "react",
+  "node.js": "nodejs",
+  postgresql: "postgres",
+};
+
+function normalizeTag(value: string): string {
+  const slug = value
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return TAG_ALIASES[slug] ?? slug;
+}
+
 export const memberSchema = z.object({
   /** Display name. Required. */
   name: plainText(80, 1),
@@ -123,14 +140,8 @@ export const memberSchema = z.object({
         .refine((value) => !value.includes(","), {
           error: "cannot contain a comma",
         })
-        .transform((value) =>
-          value
-            .toLowerCase()
-            .replace(/\s+/g, "-")
-            .replace(/-+/g, "-")
-            .replace(/^-+|-+$/g, ""),
-        )
-        .refine((value) => value.length > 0, {
+        .transform(normalizeTag)
+        .refine((value) => /[a-z0-9]/.test(value), {
           error: "must contain a letter or number",
         }),
     )
