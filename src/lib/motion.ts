@@ -9,9 +9,8 @@
  *   data-parallax="0.15"     → gentle scroll drift (value = strength)
  *
  * Fail-safe: the `.motion` class is added to <html> before paint (BaseLayout)
- * only when motion is allowed. The hidden base states live in global.css gated
- * on that class, so with JS off / reduced-motion everything renders visible.
- * Any error here strips `.motion` to guarantee content is shown.
+ * only when motion is allowed. It turns on the CSS view-timeline reveals.
+ * Content stays visible without that class. Any error here strips it.
  */
 import Lenis from "lenis";
 

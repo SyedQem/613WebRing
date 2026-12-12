@@ -340,7 +340,9 @@ h4 {
   html.motion [data-reveal] {
     animation: reveal-rise linear both;
     animation-timeline: view();
-    animation-range: entry 0% cover 28%;
+    /* A fixed distance into entry, not a fraction of the element's own
+       height, so a tall section is readable as soon as it arrives. */
+    animation-range: entry 0% entry 20vh;
   }
   html.motion [data-reveal="fade"] {
     animation-name: reveal-fade;
@@ -348,19 +350,24 @@ h4 {
   html.motion [data-reveal-stagger] > * {
     animation: reveal-rise linear both;
     animation-timeline: view();
-    animation-range: entry 0% cover 32%;
+    animation-range: entry 0% entry 20vh;
   }
   html.motion [data-reveal-stagger] > *:nth-child(2) {
-    animation-range: entry 5% cover 37%;
+    animation-range: entry 2vh entry 20vh;
   }
   html.motion [data-reveal-stagger] > *:nth-child(3) {
-    animation-range: entry 10% cover 42%;
+    animation-range: entry 4vh entry 20vh;
   }
   html.motion [data-reveal-stagger] > *:nth-child(4) {
-    animation-range: entry 15% cover 47%;
+    animation-range: entry 6vh entry 20vh;
   }
   html.motion [data-reveal-stagger] > *:nth-child(n + 5) {
-    animation-range: entry 20% cover 52%;
+    animation-range: entry 8vh entry 20vh;
+  }
+  /* The hero is on screen at load. Its call to action and stats do not wait. */
+  .hero [data-reveal],
+  .hero [data-reveal-stagger] > * {
+    animation: none;
   }
 }
 
@@ -490,7 +497,7 @@ html.booting #boot-cover {
   color: var(--text-subtle);
 }
 
-/* ---- MANIFESTO SCENE ---------------------------------------------------- */
+/* ---- MANIFESTO ---------------------------------------------------------- */
 .manifesto {
   position: relative;
   padding-block: clamp(4.5rem, 12vw, 8rem);
@@ -513,11 +520,6 @@ html.booting #boot-cover {
 .manifesto-visual {
   display: grid;
   place-items: center;
-}
-.manifesto-ring {
-  width: 100%;
-  max-width: 360px;
-  aspect-ratio: 1;
 }
 .manifesto-copy {
   max-width: 32ch;

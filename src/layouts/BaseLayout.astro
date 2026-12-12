@@ -94,10 +94,10 @@ const ogImage = new URL(image, SITE_URL).href;
             !window.matchMedia("(prefers-reduced-motion: reduce)").matches
           ) {
             root.classList.add("motion");
-            // Failsafe: `.motion` arms the hidden pre-reveal states, but the
-            // reveals live in a module script. If that module never boots
-            // (failed fetch, unsupported browser), strip the class so content
-            // renders visible instead of staying trapped at opacity 0.
+            // Failsafe: `.motion` turns on the CSS view-timeline reveals and
+            // is the signal that Lenis may boot. If that module never loads,
+            // strip the class so the page is not left in a half-started
+            // motion state. The reveals do not hide content on their own.
             setTimeout(function () {
               if (!root.hasAttribute("data-motion-ready")) {
                 root.classList.remove("motion");
