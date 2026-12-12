@@ -24,9 +24,13 @@ function summarize(lines) {
 }
 
 function cell(value) {
-  return String(value ?? "").replace(/\|/g, "/");
+  return String(value ?? "")
+    .replace(/\s+/g, " ")
+    .replace(/\|/g, "/")
+    .trim();
 }
 
+// Sequential on purpose. A later change can fetch these in parallel.
 const rows = [];
 for (const member of members) {
   const row = {
@@ -54,10 +58,17 @@ for (const member of members) {
     const expected = ringKey(member.website);
     const actual = ringKey(response.url);
     row.host =
-      actual === expected ? "match" : `moved to ${row.finalUrl || "unknown"}`;
+      expected && actual === expected
+        ? "match"
+        : `moved to ${row.finalUrl || "unknown"}`;
     const body = await response.text();
-    const hasWidget = /613webring\.ca\/widget(?:\/v\d+)?\.js/.test(body);
-    const hasRingLink = /class="webring-613"|613webring\.ca\/nav\?/.test(body);
+    const hasWidget = /(?:\/\/|\.)613webring\.ca\/widget(?:\/v\d+)?\.js/.test(
+      body,
+    );
+    const hasRingLink =
+      /class=["'][^"']*\bwebring-613\b|(?:\/\/|\.)613webring\.ca\/nav\?/.test(
+        body,
+      );
     if (hasWidget) row.widget = "script";
     else if (hasRingLink) row.widget = "link";
     if (response.status >= 400) row.note = "HTTP error";
