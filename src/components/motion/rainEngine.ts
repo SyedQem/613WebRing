@@ -35,6 +35,10 @@ const HEAD_BOOST = 1.8;
  * On a phone the column is the whole screen, so the rain is faint there.
  */
 const CONTENT_DIM = 0.29;
+/** Phones dim the whole screen. 0.29 hides the far trail after about six
+ * cells (alpha falls under the 0.012 draw floor). 0.55 keeps more of that
+ * trail, and the 0.08 clamp still caps the bright head under the text. */
+const MOBILE_DIM = 0.55;
 const FPS = 30;
 const MAX_DPR = 1.5;
 const COLOR = "160,166,180";
@@ -47,7 +51,8 @@ function glyphAt(
   layer: number,
 ): string {
   const token = hash(seed * 17 + layer * 3) > 0.55;
-  if (token && trailIndex < 3) return "613"[trailIndex];
+  // i = 0 is the lowest cell, so index from the top of the token.
+  if (token && trailIndex < 3) return "613"[2 - trailIndex];
   return hash(seed * 131 + cell * 17 + layer) < 0.5 ? "0" : "1";
 }
 
@@ -66,7 +71,7 @@ function edgeFade(y: number, h: number): number {
 }
 
 function contentDim(x: number, w: number): number {
-  if (w < 720) return CONTENT_DIM;
+  if (w < 720) return MOBILE_DIM;
   const col = Math.min(1120, w - 48);
   const left = (w - col) / 2;
   const right = left + col;
@@ -97,7 +102,6 @@ export class RainEngine {
   private lastScrollY = 0;
   private lastScrollT = 0;
   private ro?: ResizeObserver;
-  private classObserver?: MutationObserver;
 
   constructor(canvas: HTMLCanvasElement, reducedMotion: boolean) {
     this.canvas = canvas;
@@ -119,11 +123,6 @@ export class RainEngine {
     // IntersectionObserver never reports it off-screen.
     window.addEventListener("scroll", this.onScroll, { passive: true });
     document.addEventListener("visibilitychange", this.onVisibility);
-    this.classObserver = new MutationObserver(() => this.followMotionClass());
-    this.classObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
     this.lastScrollY = window.scrollY;
     this.lastScrollT = performance.now();
     this.scrollY = window.scrollY;
@@ -139,7 +138,6 @@ export class RainEngine {
     this.running = false;
     cancelAnimationFrame(this.raf);
     this.ro?.disconnect();
-    this.classObserver?.disconnect();
     window.removeEventListener("scroll", this.onScroll);
     document.removeEventListener("visibilitychange", this.onVisibility);
   }
@@ -155,12 +153,6 @@ export class RainEngine {
     this.reduced = !on || osReduced;
     this.draw();
     this.sync();
-  }
-
-  /** The 4s failsafe in BaseLayout can strip `.motion` without an event. */
-  private followMotionClass() {
-    const on = document.documentElement.classList.contains("motion");
-    this.setMotion(on);
   }
 
   private sync() {

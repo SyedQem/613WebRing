@@ -9,7 +9,7 @@
 
 <script>
   import { RainEngine } from "./motion/rainEngine";
-  import { motionOn, onMotionChange } from "../lib/motion-pref";
+  import { motionOn } from "../lib/motion-pref";
 
   const canvas = document.getElementById(
     "ascii-field",
@@ -19,10 +19,24 @@
     const osReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const engine = new RainEngine(canvas, osReduced || !motionOn());
+    let engine: RainEngine | null = null;
+    try {
+      engine = new RainEngine(canvas, osReduced || !motionOn());
+    } catch {
+      // No 2D context. The page still reads without the rain.
+      engine = null;
+    }
     const boot = () => {
+      if (!engine) return;
       engine.start();
-      onMotionChange((on) => engine.setMotion(on));
+      // Pause is the class change from motion-pref. One listener is enough.
+      const watch = new MutationObserver(() => {
+        engine.setMotion(document.documentElement.classList.contains("motion"));
+      });
+      watch.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
     };
     if ("requestIdleCallback" in window) {
       window.requestIdleCallback(boot, { timeout: 1200 });
