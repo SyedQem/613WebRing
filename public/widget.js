@@ -13,7 +13,7 @@
  * Optional <script> attributes:
  *   data-target="#some-element"   where to mount (default: #webring-613, else <body>)
  *   data-theme="light" | "dark" | "auto"   (default: auto)
- *   data-label="613 Webring"      center label text, also used as its accessible name
+ *   data-label="613 Webring"      visible center text; the accessible name includes it
  *   data-size="large"              opt-in 44px targets (default stays the compact pill)
  */
 (function () {
@@ -110,7 +110,7 @@
       "}" +
       ".wr a:focus-visible{outline:2px solid " +
       fg +
-      ";outline-offset:-2px}" +
+      ";outline-offset:2px}" +
       "@media (prefers-reduced-motion:reduce){.wr a{transition:none}}" +
       ".wr.lg{padding:1px;white-space:nowrap}" +
       ".wr.lg a{box-sizing:border-box;justify-content:center;min-width:44px;min-height:44px}" +
@@ -137,31 +137,30 @@
     var style = document.createElement("style");
     style.textContent = css;
 
+    var ringName = label;
     var nav = el("nav", {
       class: large ? "wr lg" : "wr",
-      "aria-label": label,
+      "aria-label": ringName
     });
 
-    var prev = el(
-      "a",
-      {
-        class: "arrow",
-        href: hop("prev"),
-        title: "Previous site in the ring",
-        "aria-label": "Previous site in the 613 Webring",
-        rel: "noopener",
-      },
-    );
+    var prevName = "Previous site in the " + ringName;
+    var prev = el("a", {
+      class: "arrow",
+      href: hop("prev"),
+      title: prevName,
+      "aria-label": prevName,
+      rel: "noopener"
+    });
     prev.appendChild(el("span", { "aria-hidden": "true" }, "\u2190"));
 
-    var homeName = label + " home (opens in a new tab)";
+    var homeName = ringName + " home (opens in a new tab)";
     var mid = el("a", {
       class: "mid",
       href: base || "/",
       title: homeName,
       "aria-label": homeName,
       rel: "noopener",
-      target: "_blank",
+      target: "_blank"
     });
     mid.appendChild(
       el("img", {
@@ -170,29 +169,35 @@
         width: "22",
         height: "22",
         alt: "",
-        decoding: "async",
-      }),
+        decoding: "async"
+      })
     );
     var caption = document.createElement("span");
-    caption.appendChild(el("b", null, "613"));
-    caption.appendChild(document.createTextNode(" Webring"));
+    if (ringName.indexOf("613") === 0) {
+      caption.appendChild(el("b", null, "613"));
+      caption.appendChild(document.createTextNode(ringName.substring(3)));
+    } else {
+      caption.appendChild(document.createTextNode(ringName));
+    }
     mid.appendChild(caption);
 
+    var randomName = "Random site in the " + ringName;
     var random = el("a", {
       class: "dice",
       href: hop("random"),
-      title: "Random site in the ring",
-      "aria-label": "Random site in the 613 Webring",
-      rel: "noopener",
+      title: randomName,
+      "aria-label": randomName,
+      rel: "noopener"
     });
     random.appendChild(el("span", { "aria-hidden": "true" }, "\u23ce"));
 
+    var nextName = "Next site in the " + ringName;
     var next = el("a", {
       class: "arrow",
       href: hop("next"),
-      title: "Next site in the ring",
-      "aria-label": "Next site in the 613 Webring",
-      rel: "noopener",
+      title: nextName,
+      "aria-label": nextName,
+      rel: "noopener"
     });
     next.appendChild(el("span", { "aria-hidden": "true" }, "\u2192"));
 

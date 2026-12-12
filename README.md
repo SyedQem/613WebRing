@@ -55,6 +55,9 @@ It takes three small steps and one pull request — full walkthrough in
    <script src="https://www.613webring.ca/widget.js" defer></script>
    ```
 
+   Add `data-size="large"` on that script if you want 44px targets. The default
+   pill stays compact.
+
 3. **Open a pull request.** Automated checks validate your entry; a maintainer
    merges it and you're live. 🎉
 

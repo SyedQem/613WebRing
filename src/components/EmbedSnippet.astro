@@ -5,6 +5,10 @@ const scriptSnippet = `<!-- 613 Webring -->
 <div id="webring-613"></div>
 <script src="${SITE_URL}/widget.js" defer></script>`;
 
+const largeSnippet = `<!-- 613 Webring, larger targets -->
+<div id="webring-613"></div>
+<script src="${SITE_URL}/widget.js" data-size="large" defer></script>`;
+
 const htmlSnippet = `<!-- 613 Webring (no-JS version) -->
 <nav class="webring-613" aria-label="613 Webring">
   <a href="${SITE_URL}/nav?dir=prev&site=https://your-site.com">&larr; prev</a>
@@ -44,8 +48,11 @@ const htmlSnippet = `<!-- 613 Webring (no-JS version) -->
     <pre class="embed-code"><code>{scriptSnippet}</code></pre>
     <p class="embed-note">
       Paste into your footer. The widget renders the ring controls and points
-      back here automatically — no configuration needed.
+      back here automatically. No configuration needed. Add
+      <code>data-size="large"</code> on the script for 44px targets. The default pill
+      stays compact:
     </p>
+    <pre class="embed-code"><code>{largeSnippet}</code></pre>
   </div>
 
   <div class="embed-block">
