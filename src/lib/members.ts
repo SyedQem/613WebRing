@@ -109,10 +109,14 @@ const linkSchema = z.union(
 
 /** Canonical spellings so near-duplicate tags share one chip. */
 const TAG_ALIASES: Record<string, string> = {
+  "artificial-intelligence": "ai",
   fullstack: "full-stack",
-  "react.js": "react",
+  "machine-learning": "ml",
+  "next.js": "nextjs",
   "node.js": "nodejs",
   postgresql: "postgres",
+  "react-js": "react",
+  "react.js": "react",
 };
 
 function normalizeTag(value: string): string {
@@ -141,7 +145,7 @@ export const memberSchema = z.object({
           error: "cannot contain a comma",
         })
         .transform(normalizeTag)
-        .refine((value) => /[a-z0-9]/.test(value), {
+        .refine((value) => /[\p{L}\p{N}]/u.test(value), {
           error: "must contain a letter or number",
         }),
     )
