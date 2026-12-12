@@ -6,6 +6,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import { getLogoMask } from "../../lib/ascii-mask";
+import { canvasFontStack, loadCanvasFont } from "../../lib/canvas-font";
 
 const KEY = "613:booted";
 const DURATION = 1900;
@@ -80,7 +81,7 @@ export default function BootLoader() {
       cols = Math.ceil(w / cell);
       rows = Math.ceil(h / cell);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.font = `${cell * 0.92}px ui-monospace, "JetBrains Mono", monospace`;
+      ctx.font = `${cell * 0.92}px ${canvasFontStack("--font-jetbrains-mono", 'ui-monospace, "JetBrains Mono", monospace')}`;
       ctx.textBaseline = "top";
       seeds = new Float32Array(cols * rows);
       thresholds = new Float32Array(cols * rows);
@@ -151,15 +152,21 @@ export default function BootLoader() {
     const onResize = () => layout();
     window.addEventListener("resize", onResize);
 
-    getLogoMask(maskSize, maskSize)
-      .then((m) => {
-        mask = m;
-      })
-      .catch(() => {
-        /* fall through — sequence still completes on the timer */
+    Promise.all([
+      getLogoMask(maskSize, maskSize).catch(() => null),
+      loadCanvasFont(
+        "--font-jetbrains-mono",
+        'ui-monospace, "JetBrains Mono", monospace',
+      ),
+    ])
+      .then(([m]) => {
+        if (m) mask = m;
       })
       .finally(() => {
-        if (!disposed) raf = requestAnimationFrame(draw);
+        if (disposed) return;
+        // Re-apply once the generated family is loaded, then start.
+        layout();
+        raf = requestAnimationFrame(draw);
       });
 
     const skipTimer = window.setTimeout(() => setCanSkip(true), 650);

@@ -62,11 +62,12 @@ const ogImage = new URL(image, SITE_URL).href;
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="/bco-logo.png" />
 
-    <!-- Fonts: self-hosted (see `fonts` in astro.config.mjs). The two families
-         that paint above the fold are preloaded; the mono face is not. -->
+    <!-- Fonts: self-hosted (see `fonts` in astro.config.mjs). All three are
+         preloaded. JetBrains Mono paints the boot canvas and the 613 ring,
+         so it has to be ready with the first frame, not after. -->
     <Font cssVariable="--font-inter" preload />
     <Font cssVariable="--font-space-grotesk" preload />
-    <Font cssVariable="--font-jetbrains-mono" />
+    <Font cssVariable="--font-jetbrains-mono" preload />
 
     <script is:inline>
       (function () {
