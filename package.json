@@ -27,7 +27,7 @@
     "zod": "^4.6.7"
   },
   "engines": {
-    "node": ">=22.23.4"
+    "node": "^22.23.4"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
