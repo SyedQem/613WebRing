@@ -7,7 +7,7 @@ import { safeJson } from "../lib/safe-json";
 // The ordered ring, inlined for the client redirect logic. Serialized as JSON
 // rather than define:vars so `<`, `>`, `&`, and U+2028/U+2029 in a website
 // can't break out of the script element.
-const navList = members.map((m) => ({ origin: m.origin, website: m.website }));
+const navList = members.map((m) => ({ key: m.origin, website: m.website }));
 ---
 
 <BaseLayout title="Hopping around the ring" noindex bare>
@@ -17,53 +17,22 @@ const navList = members.map((m) => ({ origin: m.origin, website: m.website }));
     is:inline
     set:html={safeJson(navList)}
   />
-  <script is:inline>
-    // Resolve the prev / next / random hop as early as possible.
-    (function () {
-      var dataEl = document.getElementById("nav-data");
-      var navList = JSON.parse((dataEl && dataEl.textContent) || "[]");
-      var params = new URLSearchParams(location.search);
-      var dir = (params.get("dir") || "next").toLowerCase();
-      var site = params.get("site") || document.referrer || "";
+  <script>
+    import { resolveHop } from "../lib/ring";
 
-      function originOf(u) {
-        try {
-          return new URL(u).origin;
-        } catch (e) {
-          return "";
-        }
-      }
+    const dataEl = document.getElementById("nav-data");
+    const navList = JSON.parse(dataEl?.textContent || "[]");
+    const params = new URLSearchParams(location.search);
+    const target = resolveHop(navList, {
+      dir: params.get("dir") || "next",
+      site: params.get("site") || document.referrer || "",
+    });
 
-      var from = originOf(site);
-      var n = navList.length;
-      var i = -1;
-      for (var k = 0; k < n; k++) {
-        if (navList[k].origin === from) {
-          i = k;
-          break;
-        }
-      }
-
-      var target = null;
-      if (n > 0) {
-        if (dir === "random") {
-          var r = Math.floor(Math.random() * n);
-          if (n > 1 && i >= 0) {
-            while (r === i) r = Math.floor(Math.random() * n);
-          }
-          target = navList[r];
-        } else if (i >= 0) {
-          var step = dir === "prev" ? -1 : 1;
-          target = navList[(i + step + n) % n];
-        }
-      }
-
-      if (target && target.website) {
-        location.replace(target.website);
-      } else {
-        document.documentElement.setAttribute("data-webring-unknown", "true");
-      }
-    })();
+    if (target?.website) {
+      location.replace(target.website);
+    } else {
+      document.documentElement.setAttribute("data-webring-unknown", "true");
+    }
   </script>
 
   <section class="nav-page">
