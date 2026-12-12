@@ -1,20 +1,14 @@
 ---
 /**
- * Ambient full-viewport ASCII field. Plain canvas and script, no framework
- * island: it is on every page, so it must not cost a UI runtime.
- *
- * The numbers below are Jeremy Friesen's engine guards (idle fps, DPR cap,
- * glyph alpha cap, off-screen pause). The alpha cap is 0.16, below the old
- * mask peak of 0.22, so the BCO mark in the field is dimmer than before.
- * That cap is what keeps text sitting on the field readable.
+ * Quiet rain behind every page. Plain canvas and script, no React island.
+ * Two depth layers of falling glyphs. One still frame when motion is off.
  */
 ---
 
 <canvas class="ascii-field" id="ascii-field" aria-hidden="true"></canvas>
 
 <script>
-  import { AsciiEngine } from "./motion/asciiEngine";
-  import { getLogoMask } from "../lib/ascii-mask";
+  import { RainEngine } from "./motion/rainEngine";
   import { motionOn, onMotionChange } from "../lib/motion-pref";
 
   const canvas = document.getElementById(
@@ -22,36 +16,18 @@
   ) as HTMLCanvasElement | null;
 
   if (canvas) {
-    const small = window.matchMedia("(max-width: 640px)").matches;
-
-    const start = () => {
-      const engine = new AsciiEngine({
-        canvas,
-        cell: small ? 22 : 18,
-        chars: "01",
-        color: "160,166,180",
-        baseAlpha: 0.085,
-        maskAlpha: 0.22,
-        density: 0.46,
-        maskCover: 0.46,
-        verticalBias: -0.05,
-        getMask: (size) => getLogoMask(size, size),
-        reactToScroll: true,
-        fps: 24,
-        idleFps: 12,
-        maxDpr: 1.5,
-        maxAlpha: 0.16,
-        speed: 0.8,
-        reducedMotion: !motionOn(),
-      });
+    const osReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const engine = new RainEngine(canvas, osReduced || !motionOn());
+    const boot = () => {
       engine.start();
       onMotionChange((on) => engine.setMotion(on));
     };
-
     if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(start, { timeout: 1200 });
+      window.requestIdleCallback(boot, { timeout: 1200 });
     } else {
-      setTimeout(start, 200);
+      setTimeout(boot, 200);
     }
   }
 </script>
