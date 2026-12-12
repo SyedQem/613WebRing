@@ -1,25 +1,12 @@
 ---
 import BcoLogo from "./BcoLogo.astro";
-import NewTab from "./NewTab.astro";
 import { NAV_LINKS, SITE_NAME } from "../consts";
-
-// Tell visitors where they are in the site (WCAG 2.4.8): the link for the
-// page being viewed gets aria-current. In-page anchors ("/#members") aren't
-// pages, so they never match.
-const here = Astro.url.pathname.replace(/\/+$/, "") || "/";
-const isCurrent = (href: string) =>
-  !href.includes("#") && (href.replace(/\/+$/, "") || "/") === here;
 ---
 
 <header class="nav" id="site-nav">
   <div class="container nav-inner">
-    <a
-      class="brand"
-      href="/"
-      aria-label={`${SITE_NAME} — home`}
-      aria-current={here === "/" ? "page" : undefined}
-    >
-      <BcoLogo size={28} class="brand-logo" alt="" eager />
+    <a class="brand" href="/" aria-label={`${SITE_NAME} — home`}>
+      <BcoLogo size={28} class="brand-logo" />
       <span class="brand-text">
         <span class="brand-613">613</span><span class="brand-rest"
           >/WEBRING</span
@@ -33,13 +20,11 @@ const isCurrent = (href: string) =>
           <a
             href={link.href}
             class="nav-link"
-            aria-current={isCurrent(link.href) ? "page" : undefined}
             {...("external" in link && link.external
               ? { target: "_blank", rel: "noopener noreferrer" }
               : {})}
           >
             {link.label}
-            {"external" in link && link.external && <NewTab />}
           </a>
         ))
       }
@@ -58,11 +43,7 @@ const isCurrent = (href: string) =>
         <span class="nav-toggle-bar"></span>
         <span class="nav-toggle-bar"></span>
       </button>
-      <a
-        class="btn btn-primary nav-cta"
-        href="/join"
-        aria-current={isCurrent("/join") ? "page" : undefined}>Join</a
-      >
+      <a class="btn btn-primary nav-cta" href="/join">Join</a>
     </div>
   </div>
 </header>
@@ -95,8 +76,6 @@ const isCurrent = (href: string) =>
     display: inline-flex;
     align-items: center;
     gap: 0.65rem;
-    min-height: var(--tap);
-    min-width: var(--tap);
     text-decoration: none;
     color: var(--text);
   }
@@ -127,9 +106,6 @@ const isCurrent = (href: string) =>
     margin-left: auto;
   }
   .nav-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
     padding: 0.45rem 0.85rem;
     border-radius: var(--radius-sm);
     color: var(--text-muted);
@@ -144,13 +120,6 @@ const isCurrent = (href: string) =>
     background: var(--surface-2);
     text-decoration: none;
   }
-  /* The page you're on: brighter and underlined, so it isn't colour alone. */
-  .nav-link[aria-current="page"] {
-    color: var(--text);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 6px;
-  }
 
   .nav-actions {
     display: flex;
@@ -162,12 +131,6 @@ const isCurrent = (href: string) =>
     padding: 0.55rem 1rem;
     font-size: 0.88rem;
   }
-  /* Already on the join page: the solid call-to-action steps back. */
-  .nav-cta[aria-current="page"] {
-    --btn-bg: transparent;
-    --btn-fg: var(--text);
-    --btn-bd: var(--border-ui);
-  }
 
   /* Hamburger — hidden on desktop, shown below 820px. */
   .nav-toggle {
@@ -175,10 +138,10 @@ const isCurrent = (href: string) =>
     flex-direction: column;
     justify-content: center;
     gap: 4px;
-    width: var(--tap);
-    height: var(--tap);
-    padding: 0 11px;
-    border: 1px solid var(--border-ui);
+    width: 40px;
+    height: 40px;
+    padding: 0 9px;
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
     background: var(--surface);
     cursor: pointer;
@@ -226,21 +189,14 @@ const isCurrent = (href: string) =>
       opacity: 0;
       transform: translateY(-6px);
       pointer-events: none;
-      /* `visibility` (not just opacity) takes the closed menu's links out of
-         the tab order and the accessibility tree. It flips instantly on open
-         and only after the fade on close. */
-      visibility: hidden;
       transition:
         opacity 0.18s var(--ease),
-        transform 0.18s var(--ease),
-        visibility 0s linear 0.18s;
+        transform 0.18s var(--ease);
     }
     .nav-links.open {
       opacity: 1;
       transform: translateY(0);
       pointer-events: auto;
-      visibility: visible;
-      transition-delay: 0s;
     }
     .nav-link {
       padding: 0.7rem 0.85rem;
