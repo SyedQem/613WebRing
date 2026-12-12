@@ -259,15 +259,15 @@ export class RainEngine {
     LAYERS.forEach((layer, li) => {
       ctx.font = `${layer.cell * 0.92}px ui-monospace, "JetBrains Mono", monospace`;
       const shift = this.scrollY * layer.parallax;
+      const spanCells = Math.max(
+        1,
+        Math.ceil((h + layer.trail * layer.cell) / layer.cell),
+      );
       for (const col of this.columns[li] ?? []) {
         const dim = contentDim(col.x, w);
+        const headCell = Math.floor((col.head - shift) / layer.cell);
         for (let i = 0; i < layer.trail; i++) {
-          const headCell = Math.floor((col.head - shift) / layer.cell);
           const cell = headCell - i;
-          const spanCells = Math.max(
-            1,
-            Math.ceil((h + layer.trail * layer.cell) / layer.cell),
-          );
           const wrapped = ((cell % spanCells) + spanCells) % spanCells;
           const y = wrapped * layer.cell;
           if (y > h) continue;
