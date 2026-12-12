@@ -3,7 +3,7 @@ import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import react from "@astrojs/react";
 
-import { SITE_URL } from "./src/consts.ts";
+import { EXCLUDED_PATHS, SITE_URL } from "./src/consts.ts";
 
 // https://astro.build/config
 export default defineConfig({
@@ -11,7 +11,16 @@ export default defineConfig({
   // domain is decided — every widget snippet and canonical link reads from it.
   site: SITE_URL,
   output: "static",
-  integrations: [react(), sitemap()],
+  integrations: [
+    react(),
+    sitemap({
+      // Same list as robots.txt. Compare the pathname, not a suffix of the URL.
+      filter: (page) => {
+        const path = new URL(page).pathname.replace(/\/$/, "");
+        return !EXCLUDED_PATHS.includes(path);
+      },
+    }),
+  ],
   trailingSlash: "ignore",
 
   // Fonts are downloaded at build time and served from our own origin (no
