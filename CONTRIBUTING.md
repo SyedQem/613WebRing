@@ -153,8 +153,13 @@ request, and do not fold it into an unrelated edit.
 `vercel.json`, `src/pages/nav.astro`, and `src/lib/members.ts` control
 redirects and the ring navigator, which is where a visitor lands after they
 leave a member site. `src/components/EmbedSnippet.astro` is the snippet
-members copy onto their sites. `.github/workflows/` is the CI that checks
-those changes. Treat edits there with the same care.
+members copy onto their sites. The same review covers `src/consts.ts`,
+`src/lib/safe-json.ts`, `astro.config.mjs`, `src/layouts/BaseLayout.astro`,
+`package.json`, `package-lock.json`, and `.github/workflows/`.
+
+`src/data/members.json` is intentionally not on that list. Adding yourself
+there is the normal pull request, and `src/lib/members.ts` checks the file
+when the site builds.
 
 ## Leaving the ring
 

@@ -6,7 +6,13 @@
 /vercel.json @SyedQem
 /src/pages/nav.astro @SyedQem
 /src/lib/members.ts @SyedQem
+/src/lib/safe-json.ts @SyedQem
 /src/components/EmbedSnippet.astro @SyedQem
+/src/layouts/BaseLayout.astro @SyedQem
+/src/consts.ts @SyedQem
+/astro.config.mjs @SyedQem
+/package.json @SyedQem
+/package-lock.json @SyedQem
 /.github/workflows/ @SyedQem
 
 # Last match wins. Keeping this file owned means the lines above cannot be
