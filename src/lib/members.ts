@@ -8,6 +8,7 @@
  */
 import { z } from "zod";
 import rawMembers from "../data/members.json";
+import { duplicateMemberErrors, ringKey } from "./ring";
 
 /**
  * Free-text member fields. `<` and `>` are rejected so a value can't carry
@@ -134,7 +135,7 @@ export type RingMember = Member & {
   id: string;
   /** Hostname of the website, for compact display (e.g. "ada.dev"). */
   domain: string;
-  /** Normalised origin (protocol + host), used by the webring navigation. */
+  /** Ring key (lowercase host, no www, no scheme), used to match hops. */
   origin: string;
   /** Position in the ring (0-based) and the human-friendly 1-based index. */
   index: number;
@@ -150,16 +151,26 @@ function slugify(value: string): string {
 }
 
 function hostOf(url: string): { domain: string; origin: string } {
-  try {
-    const u = new URL(url);
-    return { domain: u.host.replace(/^www\./, ""), origin: u.origin };
-  } catch {
-    return { domain: url, origin: url };
-  }
+  const key = ringKey(url);
+  if (!key) return { domain: url, origin: url };
+  return { domain: key, origin: key };
 }
 
+const memberListSchema = z.array(memberSchema).superRefine((list, ctx) => {
+  const errors = duplicateMemberErrors(
+    list.map((member, index) => ({
+      name: member.name,
+      id: slugify(member.name) || `member-${index + 1}`,
+      key: ringKey(member.website),
+    })),
+  );
+  for (const message of errors) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+  }
+});
+
 function validate(): Member[] {
-  const result = z.array(memberSchema).safeParse(rawMembers);
+  const result = memberListSchema.safeParse(rawMembers);
   if (!result.success) {
     const issues = result.error.issues
       .map((i) => {
