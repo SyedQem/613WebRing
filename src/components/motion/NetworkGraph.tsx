@@ -432,6 +432,45 @@ export default function NetworkGraph({ nodes, edges }: Props) {
     };
   }, []);
 
+  // iOS Safari ignores touch-action on an svg <a>. The svg itself is set to
+  // touch-action: none for the gesture, and a non-passive touchmove calls
+  // preventDefault so that gesture cannot scroll the page. touchstart is
+  // left alone: canceling it also cancels the click that opens the site.
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    let onNode = false;
+    const svgOf = () => root.querySelector("svg");
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.target;
+      onNode = t instanceof Element && !!t.closest(".ng-node");
+      const svg = svgOf();
+      if (onNode && svg instanceof SVGSVGElement)
+        svg.style.touchAction = "none";
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (onNode) e.preventDefault();
+    };
+    const onTouchEnd = () => {
+      if (!onNode) return;
+      onNode = false;
+      const svg = svgOf();
+      if (svg instanceof SVGSVGElement && !draggingRef.current) {
+        svg.style.touchAction = "";
+      }
+    };
+    root.addEventListener("touchstart", onTouchStart);
+    root.addEventListener("touchmove", onTouchMove, { passive: false });
+    root.addEventListener("touchend", onTouchEnd);
+    root.addEventListener("touchcancel", onTouchEnd);
+    return () => {
+      root.removeEventListener("touchstart", onTouchStart);
+      root.removeEventListener("touchmove", onTouchMove);
+      root.removeEventListener("touchend", onTouchEnd);
+      root.removeEventListener("touchcancel", onTouchEnd);
+    };
+  }, []);
+
   const getPointerPos = useCallback(
     (clientX: number, clientY: number) => {
       const svg = containerRef.current?.querySelector("svg");
@@ -447,9 +486,27 @@ export default function NetworkGraph({ nodes, edges }: Props) {
     [size.w, size.h],
   );
 
+  const setDragTouch = (active: boolean) => {
+    const svg = containerRef.current?.querySelector("svg");
+    if (!(svg instanceof SVGSVGElement)) return;
+    // While a drag is active the whole svg refuses panning. Empty space
+    // goes back to pan-x pan-y pinch-zoom when the style is cleared.
+    svg.style.touchAction = active ? "none" : "";
+  };
+
+  const releasePin = (id: string) => {
+    const node = byIdRef.current.get(id);
+    if (!node || (node.fx == null && node.fy == null)) return;
+    node.fx = undefined;
+    node.fy = undefined;
+    setSimNodes([...simRef.current]);
+    kickRef.current();
+  };
+
   const onPointerDown = (id: string, e: React.PointerEvent) => {
     if (e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    setDragTouch(true);
     draggingRef.current = id;
     dragStartRef.current = { x: e.clientX, y: e.clientY };
     draggedRef.current = false;
@@ -484,6 +541,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
   const endDrag = () => {
     if (!draggingRef.current) return;
     draggingRef.current = null;
+    setDragTouch(false);
     kickRef.current();
     // The click that follows pointerup still sees draggedRef. Clear it after
     // that, and on the next key, so Enter is not swallowed.
@@ -494,13 +552,23 @@ export default function NetworkGraph({ nodes, edges }: Props) {
 
   /** A drag ends in a click event too — don't follow the link for those. */
   const onNodeClick = (e: React.MouseEvent) => {
-    if (draggedRef.current) e.preventDefault();
+    if (draggedRef.current || e.detail > 1) e.preventDefault();
     draggedRef.current = false;
+  };
+
+  const onNodeDoubleClick = (id: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    releasePin(id);
   };
 
   /** Arrow keys move the focused node: the keyboard's version of dragging. */
   const onNodeKeyDown = (id: string, e: React.KeyboardEvent) => {
     draggedRef.current = false;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      releasePin(id);
+      return;
+    }
     const delta: Record<string, [number, number]> = {
       ArrowLeft: [-NUDGE, 0],
       ArrowRight: [NUDGE, 0],
@@ -558,7 +626,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
         viewBox={`0 0 ${size.w} ${size.h}`}
         className="network-graph-svg"
         role="group"
-        aria-label={`Ottawa builder network: ${summary}. Each node is a link to that builder's site; arrow keys move the focused node.`}
+        aria-label={`Ottawa builder network: ${summary}. Each node is a link to that builder's site; arrow keys move the focused node. Escape or a double-click releases a node you have moved.`}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
@@ -635,6 +703,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
               onFocus={() => setFocusedId(n.id)}
               onBlur={() => setFocusedId(null)}
               onClick={onNodeClick}
+              onDoubleClick={(e) => onNodeDoubleClick(n.id, e)}
               onDragStart={(e) => e.preventDefault()}
               onKeyDown={(e) => onNodeKeyDown(n.id, e)}
               aria-label={nodeLabels.get(n.id)}
