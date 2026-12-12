@@ -1,5 +1,5 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
+import HopLayout from "../layouts/HopLayout.astro";
 import BcoLogo from "../components/BcoLogo.astro";
 import { members } from "../lib/members";
 import { safeJson } from "../lib/safe-json";
@@ -10,15 +10,16 @@ import { safeJson } from "../lib/safe-json";
 const navList = members.map((m) => ({ key: m.key, website: m.website }));
 ---
 
-<BaseLayout title="Hopping around the ring" noindex bare>
+<HopLayout title="Hopping around the ring">
   <script
+    slot="head"
     type="application/json"
     id="nav-data"
     is:inline
     set:html={safeJson(navList)}
   />
   <!-- If the bundled hop module never runs, show a link instead of spinning. -->
-  <script is:inline>
+  <script slot="head" is:inline>
     setTimeout(function () {
       var root = document.documentElement;
       if (!root.hasAttribute("data-webring-hop")) {
@@ -26,7 +27,7 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
       }
     }, 2500);
   </script>
-  <script>
+  <script slot="head">
     import { resolveHop } from "../lib/ring";
 
     const root = document.documentElement;
@@ -39,19 +40,17 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
         site: params.get("site") || document.referrer || "",
       });
 
-      // Only mark the hop as started after parse and resolve succeed.
-      // A throw leaves data-webring-hop unset so the timeout can show stuck.
       root.setAttribute("data-webring-hop", "true");
       root.removeAttribute("data-webring-stuck");
 
       if (target && target.website) {
         location.replace(target.website);
       } else {
-        // Present site, not on the ring. resolveHop returns null for that case.
         root.setAttribute("data-webring-unknown", "true");
       }
     } catch (e) {
-      // Leave the stuck fallback available.
+      console.error(e);
+      root.setAttribute("data-webring-stuck", "true");
     }
   </script>
 
@@ -91,7 +90,7 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
         <div class="when-noscript">
           <h1>Pick a stop on the ring</h1>
           <p>JavaScript is off, so the automatic hop did not run.</p>
-          <ul>
+          <ul role="list">
             {
               members.map((member) => (
                 <li>
@@ -110,7 +109,7 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
       </div>
     </div>
   </section>
-</BaseLayout>
+</HopLayout>
 
 <style>
   .nav-page {
@@ -141,6 +140,14 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
     color: var(--text-muted);
     margin-bottom: 1.5rem;
   }
+  .when-noscript ul {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+  }
+  .when-noscript a {
+    color: var(--link, var(--text));
+  }
   .nav-actions {
     display: flex;
     flex-wrap: wrap;
@@ -168,7 +175,7 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
   }
 
   /* The hop module sets data-webring-unknown when the caller is not on the ring.
-     data-webring-stuck is the timeout if that module never runs. */
+     data-webring-stuck is the timeout, or an immediate flag if resolve throws. */
   .when-unknown,
   .when-stuck {
     display: none;
@@ -180,13 +187,5 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
   :global(html[data-webring-unknown="true"]) .when-unknown,
   :global(html[data-webring-stuck="true"]) .when-stuck {
     display: block;
-  }
-  .when-noscript ul {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 1rem;
-  }
-  .when-noscript a {
-    color: var(--link, var(--text));
   }
 </style>
