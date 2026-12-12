@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
-import { Font } from "astro:assets";
+import { Font, getImage } from "astro:assets";
+import logo from "../assets/bco-logo.png";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import AmbientBackdrop from "../components/AmbientBackdrop.astro";
@@ -26,6 +27,15 @@ const {
   noindex = false,
   bare = false,
 } = Astro.props;
+
+const favicon = await getImage({
+  src: logo,
+  width: 96,
+  height: 96,
+  format: "png",
+  fit: "contain",
+  background: "#080808",
+});
 
 const pageTitle = title
   ? `${title} · ${SITE_NAME}`
@@ -63,7 +73,7 @@ const ogImage = new URL(image, SITE_URL).href;
     <meta name="twitter:image" content={ogImage} />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="/bco-logo.png" />
+    <link rel="icon" type="image/png" href={favicon.src} sizes="96x96" />
 
     <!-- Fonts: self-hosted (see `fonts` in astro.config.mjs). All three are
          preloaded. JetBrains Mono paints the boot canvas and the ring.
