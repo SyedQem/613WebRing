@@ -135,7 +135,7 @@ export type RingMember = Member & {
   /** Hostname of the website, for compact display (e.g. "ada.dev"). */
   domain: string;
   /** Ring key (lowercase host, no www, no scheme), used to match hops. */
-  origin: string;
+  key: string;
   /** Position in the ring (0-based) and the human-friendly 1-based index. */
   index: number;
 };
@@ -149,17 +149,21 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-function hostOf(url: string): { domain: string; origin: string } {
+function memberId(name: string, index: number): string {
+  return slugify(name) || `member-${index + 1}`;
+}
+
+function hostOf(url: string): { domain: string; key: string } {
   const key = ringKey(url);
-  if (!key) return { domain: url, origin: url };
-  return { domain: key, origin: key };
+  if (!key) return { domain: url, key: url };
+  return { domain: key, key };
 }
 
 const memberListSchema = z.array(memberSchema).superRefine((list, ctx) => {
   const errors = duplicateMemberErrors(
     list.map((member, index) => ({
       name: member.name,
-      id: slugify(member.name) || `member-${index + 1}`,
+      id: memberId(member.name, index),
       key: ringKey(member.website),
     })),
   );
@@ -192,12 +196,12 @@ const validated = validate();
 
 /** All members, in ring order, enriched with derived fields. */
 export const members: RingMember[] = validated.map((m, index) => {
-  const { domain, origin } = hostOf(m.website);
+  const { domain, key } = hostOf(m.website);
   return {
     ...m,
-    id: slugify(m.name) || `member-${index + 1}`,
+    id: memberId(m.name, index),
     domain,
-    origin,
+    key,
     index,
   };
 });
@@ -229,7 +233,7 @@ function resolveLinks(): {
   memberEdges: MemberEdge[];
   networkGraph: { nodes: NetworkNode[]; edges: NetworkEdge[] };
 } {
-  const byOrigin = new Map(members.map((m) => [m.origin, m]));
+  const byKey = new Map(members.map((m) => [m.key, m]));
   const edges: MemberEdge[] = [];
   const errors: string[] = [];
 
@@ -244,17 +248,17 @@ function resolveLinks(): {
           ? { url: raw, type: "connection" }
           : { url: raw.url, type: raw.type ?? "connection" };
 
-      const { origin } = hostOf(url);
+      const { key } = hostOf(url);
 
-      if (seen.has(origin)) continue;
-      seen.add(origin);
+      if (seen.has(key)) continue;
+      seen.add(key);
 
-      if (origin === member.origin) {
+      if (key === member.key) {
         errors.push(`  • ${member.name}: cannot link to yourself (${url})`);
         continue;
       }
 
-      const target = byOrigin.get(origin);
+      const target = byKey.get(key);
       if (!target) {
         errors.push(`  • ${member.name}: link target not in the ring (${url})`);
         continue;

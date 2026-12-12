@@ -48,7 +48,7 @@ Open [`src/data/members.json`](./src/data/members.json) and add an object to the
 | Field      | Required | Notes                                                                                                                                                                              |
 | ---------- | :------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`     |    ✅    | Your name or handle (max 80 chars).                                                                                                                                                |
-| `website`  |    ✅    | Full URL to your personal site, starting with `https://`.                                                                                                                          |
+| `website`  |    ✅    | Full URL to your personal site, starting with `https://`. The ring matches by host only: `www`, `http`/`https`, and any path are ignored.                                          |
 | `role`     |    —     | Title or affiliation, e.g. `"SWE @ Shopify"` (max 100 chars).                                                                                                                      |
 | `location` |    —     | Ottawa neighbourhood or `"Ottawa, ON"` (max 60 chars).                                                                                                                             |
 | `tags`     |    —     | Up to 10 short keywords — your stack, interests.                                                                                                                                   |

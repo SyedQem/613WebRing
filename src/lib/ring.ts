@@ -33,8 +33,8 @@ export function ringKey(input: string): string {
  * Previous, next, or random member.
  *
  * Next and prev wrap. A single member hops to itself. Random never returns
- * the caller's own site when another member exists. An unknown site still
- * gets a hop (random) instead of a dead end.
+ * the caller's own site when another member exists. A blank site (no caller)
+ * gets a random hop. A site that was sent but is not on the ring does not.
  */
 export function resolveHop(
   stops: readonly RingStop[],
@@ -48,7 +48,9 @@ export function resolveHop(
   if (count === 0) return null;
 
   const dir = (input.dir || "next").toLowerCase();
-  const from = ringKey(input.site ?? "");
+  const rawSite = input.site?.trim() ?? "";
+  const siteAbsent = rawSite === "";
+  const from = siteAbsent ? "" : ringKey(rawSite);
   const index = from ? stops.findIndex((stop) => stop.key === from) : -1;
   const random = input.random ?? Math.random;
 
@@ -61,7 +63,11 @@ export function resolveHop(
     return stops[(index + step + count) % count];
   }
 
-  return stops[pickIndex(count, -1, random)];
+  if (siteAbsent) {
+    return stops[pickIndex(count, -1, random)];
+  }
+
+  return null;
 }
 
 /** Names of members that share a ring key or a slug. */

@@ -59,13 +59,32 @@ describe("resolveHop", () => {
     );
   });
 
-  it("sends an unknown site to a random member", () => {
-    const target = resolveHop(stops, {
-      dir: "next",
-      site: "https://missing.example",
-      random: () => 0.5,
-    });
-    assert.equal(target?.website, "https://b.dev");
+  it("sends a missing site to a random member", () => {
+    assert.equal(
+      resolveHop(stops, { dir: "next", site: "", random: () => 0 })?.website,
+      "https://a.dev",
+    );
+    assert.equal(
+      resolveHop(stops, { dir: "prev", site: "   ", random: () => 0.5 })
+        ?.website,
+      "https://b.dev",
+    );
+    assert.equal(
+      resolveHop(stops, { dir: "next", random: () => 0 })?.website,
+      "https://a.dev",
+    );
+  });
+
+  it("does not hop when the site is present but not on the ring", () => {
+    assert.equal(
+      resolveHop(stops, {
+        dir: "next",
+        site: "https://missing.example",
+        random: () => 0,
+      }),
+      null,
+    );
+    assert.equal(resolveHop(stops, { dir: "prev", site: "not a url" }), null);
   });
 
   it("does not pick the caller's own site at random", () => {
