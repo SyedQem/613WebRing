@@ -121,7 +121,7 @@ export const memberSchema = z.object({
     .array(
       plainText(24, 1)
         .refine((value) => !value.includes(","), {
-          message: "cannot contain a comma",
+          error: "cannot contain a comma",
         })
         .transform((value) =>
           value
@@ -131,7 +131,7 @@ export const memberSchema = z.object({
             .replace(/^-+|-+$/g, ""),
         )
         .refine((value) => value.length > 0, {
-          message: "must contain a letter or number",
+          error: "must contain a letter or number",
         }),
     )
     .max(10)
