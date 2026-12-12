@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { memberSchema } from "./members.ts";
+import { formatMemberIssue, memberSchema } from "./members.ts";
 
 const base = { name: "Ada Lovelace", website: "https://ada.dev" };
 
@@ -102,6 +102,19 @@ describe("member schema", () => {
     const found = messages({ ...base, tags: ["react,node"] });
     assert.equal(found.length, 1);
     assert.match(found[0], /comma/);
+  });
+
+  it("names the member on a schema error", () => {
+    const named = formatMemberIssue(
+      { path: [1, "website"], message: "must start with http:// or https://" },
+      [{ name: "Ada Lovelace" }, { name: "Grace Hopper" }],
+    );
+    assert.match(named, /Grace Hopper \(members\[1\.website\]\)/);
+    const unnamed = formatMemberIssue({ path: [], message: "duplicate" }, [
+      { name: "Ada Lovelace" },
+    ]);
+    assert.equal(unnamed.includes("Ada Lovelace"), false);
+    assert.match(unnamed, /members: duplicate/);
   });
 
   it("trims a trailing space on a website URL", () => {
