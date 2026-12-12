@@ -364,9 +364,10 @@ h4 {
   html.motion [data-reveal-stagger] > *:nth-child(n + 5) {
     animation-range: entry 8vh entry 20vh;
   }
-  /* The hero is on screen at load. Its call to action and stats do not wait. */
-  .hero [data-reveal],
-  .hero [data-reveal-stagger] > * {
+  /* The hero is on screen at load. Its call to action and stats do not wait.
+     These selectors must beat `html.motion [data-reveal]` (0, 2, 1). */
+  html.motion .hero [data-reveal],
+  html.motion .hero [data-reveal-stagger] > * {
     animation: none;
   }
 }
