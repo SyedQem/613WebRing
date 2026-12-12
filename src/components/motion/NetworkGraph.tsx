@@ -100,6 +100,8 @@ export default function NetworkGraph({ nodes, edges }: Props) {
   const draggingRef = useRef<string | null>(null);
   const simRef = useRef<SimNode[]>([]);
   const rafRef = useRef<number>(0);
+  const runningRef = useRef(false);
+  const tickRef = useRef<() => void>(() => {});
 
   const degreeMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -221,9 +223,10 @@ export default function NetworkGraph({ nodes, edges }: Props) {
         }
       }
 
+      const byId = new Map(sim.map((n) => [n.id, n]));
       for (const edge of edges) {
-        const a = sim.find((n) => n.id === edge.source);
-        const b = sim.find((n) => n.id === edge.target);
+        const a = byId.get(edge.source);
+        const b = byId.get(edge.target);
         if (!a || !b) continue;
         let dx = b.x - a.x;
         let dy = b.y - a.y;
@@ -263,25 +266,45 @@ export default function NetworkGraph({ nodes, edges }: Props) {
     };
 
     const tick = () => {
-      if (!alive || !motionOn()) return;
+      if (!alive || !motionOn()) {
+        runningRef.current = false;
+        return;
+      }
       const fastest = step();
       setSimNodes([...simRef.current]);
-      if (fastest < 0.2) return;
+      // Keep stepping while a node is being dragged, even if the rest of the
+      // graph has gone quiet, so neighbours follow the pointer.
+      if (fastest < 0.2 && !draggingRef.current) {
+        runningRef.current = false;
+        return;
+      }
       rafRef.current = requestAnimationFrame(tick);
     };
+    tickRef.current = tick;
 
     const start = () => {
+      if (runningRef.current) return;
       cancelAnimationFrame(rafRef.current);
-      if (motionOn()) rafRef.current = requestAnimationFrame(tick);
-      else settle();
+      if (motionOn()) {
+        runningRef.current = true;
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        runningRef.current = false;
+        settle();
+      }
     };
     start();
     const offMotion = onMotionChange((on) => {
       if (on) start();
-      else cancelAnimationFrame(rafRef.current);
+      else {
+        runningRef.current = false;
+        cancelAnimationFrame(rafRef.current);
+        settle();
+      }
     });
     return () => {
       alive = false;
+      runningRef.current = false;
       offMotion();
       cancelAnimationFrame(rafRef.current);
     };
@@ -302,10 +325,17 @@ export default function NetworkGraph({ nodes, edges }: Props) {
     [size.w, size.h],
   );
 
+  const wakeLayout = () => {
+    if (!motionOn() || runningRef.current) return;
+    runningRef.current = true;
+    rafRef.current = requestAnimationFrame(() => tickRef.current());
+  };
+
   const onPointerDown = (id: string, e: React.PointerEvent) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     draggingRef.current = id;
     setFocusedId(id);
+    wakeLayout();
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
@@ -325,6 +355,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
 
   const onPointerUp = () => {
     draggingRef.current = null;
+    wakeLayout();
   };
 
   const openWebsite = (node: SimNode) => {

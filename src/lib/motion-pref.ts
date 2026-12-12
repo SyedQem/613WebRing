@@ -33,11 +33,6 @@ export function pageHasMotion(): boolean {
   return root().getAttribute("data-motion") === "on";
 }
 
-/**
- * Elements already on screen (or scrolled past) keep their revealed look when
- * motion is turned back on. Otherwise `html.motion [data-reveal]` hides them
- * again, including copy sitting above the viewport.
- */
 function markRevealed(el: HTMLElement) {
   el.setAttribute("data-revealed", "");
   el.style.opacity = "1";
@@ -45,6 +40,11 @@ function markRevealed(el: HTMLElement) {
   el.style.filter = "none";
 }
 
+/**
+ * Elements already on screen (or scrolled past) keep their revealed look when
+ * motion is turned back on. Otherwise `html.motion [data-reveal]` hides them
+ * again, including copy sitting above the viewport.
+ */
 function keepPassedReveals() {
   const line = (window.innerHeight || 0) * 0.92;
   document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
