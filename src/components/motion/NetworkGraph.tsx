@@ -449,7 +449,8 @@ export default function NetworkGraph({ nodes, edges }: Props) {
         svg.style.touchAction = "none";
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (onNode) e.preventDefault();
+      // A second finger is a pinch. Cancelling that move blocks page zoom.
+      if (onNode && e.touches.length === 1) e.preventDefault();
     };
     const onTouchEnd = () => {
       if (!onNode) return;
@@ -496,11 +497,12 @@ export default function NetworkGraph({ nodes, edges }: Props) {
 
   const releasePin = (id: string) => {
     const node = byIdRef.current.get(id);
-    if (!node || (node.fx == null && node.fy == null)) return;
+    if (!node || (node.fx == null && node.fy == null)) return false;
     node.fx = undefined;
     node.fy = undefined;
     setSimNodes([...simRef.current]);
     kickRef.current();
+    return true;
   };
 
   const onPointerDown = (id: string, e: React.PointerEvent) => {
@@ -550,23 +552,23 @@ export default function NetworkGraph({ nodes, edges }: Props) {
     }, 0);
   };
 
-  /** A drag ends in a click event too — don't follow the link for those. */
-  const onNodeClick = (e: React.MouseEvent) => {
-    if (draggedRef.current || e.detail > 1) e.preventDefault();
+  /**
+   * A drag ends in a click too. Shift-click releases a pin without opening
+   * the site. A plain double-click cannot: the first click (detail 1) has
+   * already followed the link.
+   */
+  const onNodeClick = (id: string, e: React.MouseEvent) => {
+    if (draggedRef.current || (e.shiftKey && releasePin(id))) {
+      e.preventDefault();
+    }
     draggedRef.current = false;
-  };
-
-  const onNodeDoubleClick = (id: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    releasePin(id);
   };
 
   /** Arrow keys move the focused node: the keyboard's version of dragging. */
   const onNodeKeyDown = (id: string, e: React.KeyboardEvent) => {
     draggedRef.current = false;
     if (e.key === "Escape") {
-      e.preventDefault();
-      releasePin(id);
+      if (releasePin(id)) e.preventDefault();
       return;
     }
     const delta: Record<string, [number, number]> = {
@@ -626,7 +628,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
         viewBox={`0 0 ${size.w} ${size.h}`}
         className="network-graph-svg"
         role="group"
-        aria-label={`Ottawa builder network: ${summary}. Each node is a link to that builder's site; arrow keys move the focused node. Escape or a double-click releases a node you have moved.`}
+        aria-label={`Ottawa builder network: ${summary}. Each node is a link to that builder's site; arrow keys move the focused node. Escape or shift-click releases a node you have moved.`}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
@@ -702,8 +704,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
               onMouseLeave={() => setHoveredId(null)}
               onFocus={() => setFocusedId(n.id)}
               onBlur={() => setFocusedId(null)}
-              onClick={onNodeClick}
-              onDoubleClick={(e) => onNodeDoubleClick(n.id, e)}
+              onClick={(e) => onNodeClick(n.id, e)}
               onDragStart={(e) => e.preventDefault()}
               onKeyDown={(e) => onNodeKeyDown(n.id, e)}
               aria-label={nodeLabels.get(n.id)}
