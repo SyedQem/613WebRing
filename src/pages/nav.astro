@@ -31,6 +31,7 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
 
     const root = document.documentElement;
     root.setAttribute("data-webring-hop", "true");
+    root.removeAttribute("data-webring-stuck");
 
     const dataEl = document.getElementById("nav-data");
     const navList = JSON.parse(dataEl?.textContent || "[]");
@@ -76,6 +77,11 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
       </div>
 
       <noscript>
+        <style>
+          .when-redirecting {
+            display: none;
+          }
+        </style>
         <div class="when-noscript">
           <h1>Pick a stop on the ring</h1>
           <p>JavaScript is off, so the automatic hop did not run.</p>
