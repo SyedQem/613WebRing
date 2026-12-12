@@ -135,7 +135,8 @@ the browser will refuse to run it. Hashing the external file needs
 The widget paints with a constructable stylesheet, which does not need
 `style-src 'unsafe-inline'`. The `<style>` fallback mainly matters for Safari
 before 16.4, and that fallback does need `'unsafe-inline'` (or the pill
-renders unstyled).
+renders unstyled). A nonce-based policy ignores `'unsafe-inline'`, so those
+same older browsers get an unstyled pill.
 
 ## Step 3: Open a pull request
 
