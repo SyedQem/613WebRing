@@ -128,15 +128,11 @@ script-src https://www.613webring.ca
 img-src https://www.613webring.ca
 ```
 
-Sites that use `strict-dynamic` or a nonce must nonce this widget script, or
-the browser will refuse to run it. Hashing the external file needs
-`integrity`, and that hash breaks on every change to `widget.js`.
+Sites that use `strict-dynamic` must nonce this widget script.
 
 The widget paints with a constructable stylesheet, which does not need
 `style-src 'unsafe-inline'`. The `<style>` fallback mainly matters for Safari
-before 16.4, and that fallback does need `'unsafe-inline'` (or the pill
-renders unstyled). A nonce-based policy ignores `'unsafe-inline'`, so those
-same older browsers get an unstyled pill.
+before 16.4. That element copies the script's nonce when one is set.
 
 ## Step 3: Open a pull request
 

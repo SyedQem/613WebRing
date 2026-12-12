@@ -61,6 +61,7 @@
     }
     var style = document.createElement("style");
     style.textContent = css;
+    if (me && me.nonce) style.nonce = me.nonce;
     if (root.firstChild) root.insertBefore(style, root.firstChild);
     else root.appendChild(style);
   }
