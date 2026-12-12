@@ -4,12 +4,13 @@
  * Far layer is small, dim, and slow. Near layer is larger. Trails fade out.
  * The content column is dimmed and the top and bottom edges fade. Scroll
  * shifts the layers (parallax) and eases fall speed up by at most 60%. It
- * never brightens glyphs or changes the frame rate.
+ * never brightens glyphs. The loop idles at 15 fps and runs at 30 while
+ * the page is scrolling.
  *
  * Peak glyph alpha under the text column is kept at or below 0.08.
  */
 
-const LAYERS = [
+const LAYER_DEFS = [
   {
     cell: 14,
     speed: 26,
@@ -27,6 +28,12 @@ const LAYERS = [
     parallax: 0.1,
   },
 ] as const;
+
+/** Font strings are built once. draw() only assigns one when the layer changes. */
+const LAYERS = LAYER_DEFS.map((layer) => ({
+  ...layer,
+  font: `${layer.cell * 0.92}px ui-monospace, "JetBrains Mono", monospace`,
+}));
 
 /** Lead glyph is brighter than the trail behind it. */
 const HEAD_BOOST = 1.8;
@@ -46,6 +53,7 @@ const IDLE_FPS = 15;
 const EDGE_ALPHA = 0.16;
 const MAX_DPR = 1.5;
 const COLOR = "160,166,180";
+const FILL = `rgb(${COLOR})`;
 
 /** 0 or 1 stays on a cell. Some columns drop a three-cell "613" token at the head. */
 function glyphAt(
@@ -109,12 +117,16 @@ export class RainEngine {
   private lastScrollY = 0;
   private lastScrollT = 0;
   private ro?: ResizeObserver;
+  /** Which layer's font is already on the context. -1 until the first draw. */
+  private paintedLayer = -1;
 
   constructor(canvas: HTMLCanvasElement, reducedMotion: boolean) {
     this.canvas = canvas;
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) throw new Error("2D canvas context unavailable");
     this.ctx = ctx;
+    ctx.fillStyle = FILL;
+    ctx.textBaseline = "top";
     this.reduced = reducedMotion;
     this.onScroll = this.onScroll.bind(this);
     this.onVisibility = this.onVisibility.bind(this);
@@ -150,8 +162,8 @@ export class RainEngine {
   }
 
   /**
-   * Pause draws one still frame. Play resumes the 30 fps loop unless the OS
-   * is asking for reduced motion, which always wins.
+   * Pause draws one still frame. Play resumes the idle 15 fps loop, and
+   * scrolling lifts that to 30, unless the OS is asking for reduced motion.
    */
   setMotion(on: boolean) {
     const osReduced = window.matchMedia(
@@ -271,11 +283,12 @@ export class RainEngine {
   private draw() {
     const { ctx, cssW: w, cssH: h } = this;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = `rgb(${COLOR})`;
-    ctx.textBaseline = "top";
 
     LAYERS.forEach((layer, li) => {
-      ctx.font = `${layer.cell * 0.92}px ui-monospace, "JetBrains Mono", monospace`;
+      if (this.paintedLayer !== li) {
+        ctx.font = layer.font;
+        this.paintedLayer = li;
+      }
       const shift = this.scrollY * layer.parallax;
       const spanCells = Math.max(
         1,
