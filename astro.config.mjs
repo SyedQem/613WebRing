@@ -3,7 +3,7 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import react from "@astrojs/react";
 
-import { SITE_URL } from "./src/consts.ts";
+import { EXCLUDED_PATHS, SITE_URL } from "./src/consts.ts";
 
 // https://astro.build/config
 export default defineConfig({
@@ -14,8 +14,11 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      // /nav is a redirector: noindex, and disallowed in robots.txt.
-      filter: (page) => !/\/nav\/?$/.test(page),
+      // Same list as robots.txt. Compare the pathname, not a suffix of the URL.
+      filter: (page) => {
+        const path = new URL(page).pathname.replace(/\/$/, "");
+        return !EXCLUDED_PATHS.includes(path);
+      },
     }),
   ],
   trailingSlash: "ignore",
