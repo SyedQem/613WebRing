@@ -117,7 +117,26 @@ export const memberSchema = z.object({
   /** Optional Ottawa neighbourhood or "Ottawa, ON". */
   location: plainText(60).optional(),
   /** Optional tags used by search & filtering. */
-  tags: z.array(plainText(24, 1)).max(10).optional(),
+  tags: z
+    .array(
+      plainText(24, 1)
+        .refine((value) => !value.includes(","), {
+          message: "cannot contain a comma",
+        })
+        .transform((value) =>
+          value
+            .toLowerCase()
+            .replace(/\s+/g, "-")
+            .replace(/-+/g, "-")
+            .replace(/^-+|-+$/g, ""),
+        )
+        .refine((value) => value.length > 0, {
+          message: "must contain a letter or number",
+        }),
+    )
+    .max(10)
+    .optional()
+    .transform((tags) => (tags ? [...new Set(tags)] : tags)),
   /** Optional one-line bio (keep it short). */
   blurb: plainText(200).optional(),
   /** Optional avatar image URL. */
