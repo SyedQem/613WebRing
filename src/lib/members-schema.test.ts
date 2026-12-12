@@ -109,7 +109,15 @@ describe("member schema", () => {
       { path: [1, "website"], message: "must start with http:// or https://" },
       [{ name: "Ada Lovelace" }, { name: "Grace Hopper" }],
     );
-    assert.match(named, /Grace Hopper \(members\[1\.website\]\)/);
+    assert.match(named, /Grace Hopper \(members\[1\]\.website\)/);
+    const link = formatMemberIssue(
+      {
+        path: [1, "links", 0, "url"],
+        message: "must start with http:// or https://",
+      },
+      [{ name: "Ada Lovelace" }, { name: "Grace Hopper" }],
+    );
+    assert.match(link, /Grace Hopper \(members\[1\]\.links\[0\]\.url\)/);
     const unnamed = formatMemberIssue({ path: [], message: "duplicate" }, [
       { name: "Ada Lovelace" },
     ]);

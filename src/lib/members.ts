@@ -220,9 +220,11 @@ export function formatMemberIssue(
     const raw = (entry as { name: unknown }).name;
     if (typeof raw === "string") name = raw.trim();
   }
-  const located = issue.path.length
-    ? `members[${issue.path.join(".")}]`
-    : "members";
+  let located = "members";
+  for (const segment of issue.path) {
+    located +=
+      typeof segment === "number" ? `[${segment}]` : `.${String(segment)}`;
+  }
   const where = name ? `${name} (${located})` : located;
   return `  • ${where}: ${issue.message}`;
 }

@@ -23,10 +23,11 @@ First pull request ever? You're in the right place — we're happy to help.
 - [ ] My JSON is valid (no trailing comma at the end of the array)
 - [ ] I added the **613 Webring widget** to my site's footer
 - [ ] `npm run build` passes locally
-- [ ] Widget is live at this URL:
 - [ ] If I'm connected to other members, I added them to `links` (optionally tagged `referred` / `collaborator` / `mentor` / `friend`)
 - [ ] I build software in or around Ottawa (the **613**)
 - [ ] My site has no hateful or malicious content ([Code of Conduct](../CODE_OF_CONDUCT.md))
+
+Widget URL:
 
 ## Anything else?
 
