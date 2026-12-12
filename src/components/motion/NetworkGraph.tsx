@@ -341,9 +341,13 @@ export default function NetworkGraph({ nodes, edges }: Props) {
     const prev = sizeRef.current;
     sizeRef.current = size;
     if (prev.w === size.w && prev.h === size.h) return;
+    const clamp = (v: number, limit: number) =>
+      Math.max(40, Math.min(limit - 40, v));
     for (const n of simRef.current) {
-      n.x = (n.x / prev.w) * size.w;
-      n.y = (n.y / prev.h) * size.h;
+      n.x = clamp((n.x / prev.w) * size.w, size.w);
+      n.y = clamp((n.y / prev.h) * size.h, size.h);
+      if (n.fx != null) n.fx = clamp((n.fx / prev.w) * size.w, size.w);
+      if (n.fy != null) n.fy = clamp((n.fy / prev.h) * size.h, size.h);
     }
     setSimNodes([...simRef.current]);
     kickRef.current();
@@ -579,8 +583,8 @@ export default function NetworkGraph({ nodes, edges }: Props) {
         </defs>
 
         {edges.map((e) => {
-          const from = simNodes.find((n) => n.id === e.source);
-          const to = simNodes.find((n) => n.id === e.target);
+          const from = byIdRef.current.get(e.source);
+          const to = byIdRef.current.get(e.target);
           if (!from || !to) return null;
           const key = `${e.source}->${e.target}`;
           const active = incidentEdges.has(key);
