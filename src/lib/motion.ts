@@ -13,6 +13,7 @@
  * Content stays visible without that class. Any error here strips it.
  */
 import Lenis from "lenis";
+import { onMotionChange } from "./motion-pref";
 
 function parallax(lenis: Lenis) {
   const els = Array.from(
@@ -60,42 +61,59 @@ function anchorScroll(lenis: Lenis) {
   });
 }
 
-export function initMotion() {
-  const root = document.documentElement;
-  // Handshake with the inline failsafe in BaseLayout: proves this module
-  // loaded, so the timer there won't strip `.motion` out from under us.
-  root.setAttribute("data-motion-ready", "");
-  if (!root.classList.contains("motion")) return;
+let lenis: Lenis | null = null;
+let rafId = 0;
+let loopOn = false;
+let booted = false;
 
+function raf(time: number) {
+  if (!loopOn || !lenis) return;
+  lenis.raf(time);
+  rafId = requestAnimationFrame(raf);
+}
+
+function startLoop() {
+  if (!lenis || loopOn) return;
+  loopOn = true;
+  lenis.start();
+  rafId = requestAnimationFrame(raf);
+}
+
+function stopLoop() {
+  loopOn = false;
+  cancelAnimationFrame(rafId);
+  lenis?.stop();
+}
+
+function bootMotion() {
+  if (booted) {
+    startLoop();
+    return;
+  }
+  booted = true;
   try {
-    const lenis = new Lenis({
+    lenis = new Lenis({
       lerp: 0.12,
       wheelMultiplier: 0.9,
       smoothWheel: true,
     });
     (window as unknown as { lenis?: Lenis }).lenis = lenis;
 
-    const raf = (time: number) => {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    };
-    requestAnimationFrame(raf);
-
-    // Hold scroll while the boot loader is running, then hand it back.
     if (document.documentElement.classList.contains("booting")) {
       lenis.stop();
       let resumed = false;
       const resume = () => {
-        // The fallback timer can fire after boot:done already resumed —
-        // guard so the top-scroll can't yank a user who has started scrolling.
-        if (resumed) return;
+        if (resumed || !lenis) return;
         resumed = true;
         window.clearTimeout(fallback);
-        lenis.start();
+        if (!document.documentElement.classList.contains("motion")) return;
+        startLoop();
         lenis.scrollTo(0, { immediate: true });
       };
       window.addEventListener("boot:done", resume, { once: true });
       const fallback = window.setTimeout(resume, 6500);
+    } else {
+      startLoop();
     }
 
     parallax(lenis);
@@ -104,4 +122,15 @@ export function initMotion() {
     document.documentElement.classList.remove("motion");
     console.error("[motion] disabled:", err);
   }
+}
+
+export function initMotion() {
+  const root = document.documentElement;
+  root.setAttribute("data-motion-ready", "");
+  if (root.classList.contains("motion")) bootMotion();
+
+  onMotionChange((on) => {
+    if (on) bootMotion();
+    else stopLoop();
+  });
 }

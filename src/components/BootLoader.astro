@@ -1,0 +1,197 @@
+---
+/**
+ * First-load boot sequence. The overlay is server-rendered markup, shown by
+ * the `booting` class the inline head script sets. This script only drives
+ * the canvas and the exit, so the sequence does not wait on a framework.
+ *
+ * Decorative (aria-hidden). Any key or a click dismisses it.
+ */
+---
+
+<div class="boot" id="boot" aria-hidden="true">
+  <canvas class="boot-canvas"></canvas>
+  <div class="boot-meta">
+    <p class="boot-title">613&nbsp;/&nbsp;WEBRING</p>
+    <p class="boot-sub">Builders Collective Ottawa</p>
+    <div class="boot-bar"><span class="boot-bar-fill"></span></div>
+    <p class="boot-hint">Initializing ring…</p>
+  </div>
+</div>
+
+<script>
+  import { getLogoMask, type Mask } from "../lib/ascii-mask";
+  import { canvasFontStack, loadCanvasFont } from "../lib/canvas-font";
+
+  const KEY = "613:booted";
+  const DURATION = 1900;
+  const HOLD = 500;
+  const FADE = 700;
+
+  const root = document.documentElement;
+  const boot = document.getElementById("boot");
+
+  if (boot && !root.classList.contains("booting")) {
+    boot.remove();
+  } else if (boot) {
+    const canvas = boot.querySelector<HTMLCanvasElement>(".boot-canvas");
+    const fill = boot.querySelector<HTMLElement>(".boot-bar-fill");
+    const hint = boot.querySelector<HTMLElement>(".boot-hint");
+    const ctx = canvas?.getContext("2d");
+
+    let raf = 0;
+    let done = false;
+    let canSkip = false;
+
+    const finish = () => {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(raf);
+      window.clearTimeout(skipTimer);
+      window.removeEventListener("resize", layout);
+      window.removeEventListener("keydown", onKey, true);
+      try {
+        sessionStorage.setItem(KEY, "1");
+      } catch {
+        /* private mode: the boot simply replays next load */
+      }
+      const visible = root.classList.contains("booting");
+      if (visible) boot.classList.add("is-leaving");
+      root.classList.remove("booting");
+      window.dispatchEvent(new Event("boot:done"));
+      window.setTimeout(() => boot.remove(), visible ? FADE + 50 : 0);
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      if (["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+      finish();
+    };
+    window.addEventListener("keydown", onKey, true);
+    boot.addEventListener("click", () => {
+      if (canSkip) finish();
+    });
+    const skipTimer = window.setTimeout(() => {
+      canSkip = true;
+      if (hint) hint.textContent = "Click or press any key to enter";
+    }, 650);
+
+    const cell = 13;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let cols = 0;
+    let rows = 0;
+    let seeds = new Float32Array(0);
+    let thresholds = new Float32Array(0);
+    let mask: Mask | null = null;
+    let maskSize = 0;
+    let offX = 0;
+    let offY = 0;
+    let w = 0;
+    let h = 0;
+
+    function layout() {
+      if (!canvas || !ctx) return;
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      cols = Math.ceil(w / cell);
+      rows = Math.ceil(h / cell);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const stack = canvasFontStack(
+        "--font-jetbrains-mono",
+        'ui-monospace, "JetBrains Mono", monospace',
+      );
+      ctx.font = `${cell * 0.92}px ${stack}`;
+      ctx.textBaseline = "top";
+      seeds = new Float32Array(cols * rows);
+      thresholds = new Float32Array(cols * rows);
+      const cx = cols / 2;
+      const cy = rows / 2;
+      const maxd = Math.hypot(cx, cy) || 1;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c;
+          seeds[i] = Math.random();
+          const d = Math.hypot(c - cx, r - cy) / maxd;
+          thresholds[i] = d * 0.7 + Math.random() * 0.3;
+        }
+      }
+      maskSize = Math.round(Math.min(cols, rows) * 0.5);
+      offX = Math.floor((cols - maskSize) / 2);
+      offY = Math.floor((rows - maskSize) / 2 - rows * 0.1);
+    }
+
+    const maskAt = (c: number, r: number) => {
+      if (!mask) return 0;
+      const mx = c - offX;
+      const my = r - offY;
+      if (mx < 0 || my < 0 || mx >= mask.cols || my >= mask.rows) return 0;
+      return mask.data[my * mask.cols + mx];
+    };
+
+    const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
+    let startTime = 0;
+
+    const draw = (now: number) => {
+      if (done || !ctx) return;
+      if (!startTime) startTime = now;
+      const elapsed = now - startTime;
+      const ep = easeOutCubic(Math.min(elapsed / DURATION, 1));
+      if (fill) fill.style.transform = `scaleX(${ep})`;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgb(226,228,236)";
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c;
+          const seed = seeds[i];
+          const m = maskAt(c, r);
+          const resolved = ep >= thresholds[i];
+          let a: number;
+          let ch: string;
+          if (!resolved) {
+            a = 0.14 * (0.5 + 0.5 * Math.sin(now / 110 + seed * 30));
+            ch = Math.sin(now / 90 + seed * 50) > 0 ? "1" : "0";
+          } else if (m > 0.04) {
+            a = 0.25 + 0.75 * m;
+            ch = m > 0.6 ? "1" : seed > 0.5 ? "1" : "0";
+          } else {
+            a = 0.13 * (1 - ep) * ((seed * 53.3) % 1 < 0.5 ? 1 : 0);
+            if (a <= 0.01) continue;
+            ch = seed > 0.5 ? "1" : "0";
+          }
+          ctx.globalAlpha = Math.min(1, a);
+          ctx.fillText(ch, c * cell, r * cell);
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      if (elapsed < DURATION + HOLD) raf = requestAnimationFrame(draw);
+      else finish();
+    };
+
+    if (!canvas || !ctx) {
+      window.setTimeout(finish, 600);
+    } else {
+      const begin = () => {
+        if (!done && !raf) raf = requestAnimationFrame(draw);
+      };
+      void loadCanvasFont(
+        "--font-jetbrains-mono",
+        'ui-monospace, "JetBrains Mono", monospace',
+      ).then(() => {
+        if (done) return;
+        layout();
+        window.addEventListener("resize", layout);
+        getLogoMask(maskSize, maskSize)
+          .then((m) => {
+            mask = m;
+          })
+          .catch(() => {
+            /* the sequence still completes on the timer without the mark */
+          })
+          .finally(begin);
+        window.setTimeout(begin, 350);
+      });
+    }
+  }
+</script>

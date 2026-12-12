@@ -52,9 +52,38 @@ const year = new Date().getFullYear();
 
   <div class="container footer-bottom">
     <span>© {year} {SITE_NAME}</span>
+    <button class="motion-toggle" id="motion-toggle" type="button" hidden>
+      <span class="motion-toggle-icon" aria-hidden="true"></span>
+      <span class="motion-toggle-label">Pause animations</span>
+    </button>
     <span class="footer-area">Ottawa, Ontario · 613</span>
   </div>
 </footer>
+
+<script>
+  import {
+    motionOn,
+    osReducedMotion,
+    pageHasMotion,
+    setMotion,
+  } from "../lib/motion-pref";
+
+  const btn = document.getElementById("motion-toggle");
+  const label = btn?.querySelector(".motion-toggle-label");
+  if (btn && label && pageHasMotion() && !osReducedMotion()) {
+    const render = () => {
+      const on = motionOn();
+      label.textContent = on ? "Pause animations" : "Play animations";
+      btn.dataset.state = on ? "playing" : "paused";
+    };
+    render();
+    btn.hidden = false;
+    btn.addEventListener("click", () => {
+      setMotion(!motionOn());
+      render();
+    });
+  }
+</script>
 
 <style>
   .footer {
@@ -139,11 +168,41 @@ const year = new Date().getFullYear();
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 1.5rem;
+    align-items: center;
     justify-content: space-between;
-    padding-block: 1.4rem;
+    padding-block: 1rem;
     border-top: 1px solid var(--border);
     color: var(--text-subtle);
     font-size: 0.85rem;
+  }
+  .motion-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.4rem;
+    padding: 0 0.9rem;
+    font: inherit;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .motion-toggle:hover {
+    color: var(--text);
+    border-color: var(--text-muted);
+  }
+  .motion-toggle-icon {
+    width: 9px;
+    height: 10px;
+    border-inline: 3px solid currentColor;
+  }
+  .motion-toggle[data-state="paused"] .motion-toggle-icon {
+    width: 0;
+    height: 0;
+    border-block: 5px solid transparent;
+    border-inline: 9px solid currentColor;
+    border-inline-end-width: 0;
   }
   @media (max-width: 720px) {
     .footer-inner {
