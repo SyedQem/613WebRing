@@ -144,7 +144,7 @@
       "aria-label": ringName
     });
 
-    var prevName = "Previous site in the " + ringName;
+    var prevName = "Previous site: " + ringName;
     var prev = el("a", {
       class: "arrow",
       href: hop("prev"),
@@ -175,7 +175,7 @@
     );
     var caption = document.createElement("span");
     caption.style.whiteSpace = "nowrap";
-    if (ringName.indexOf("613") === 0) {
+    if (ringName === "613" || ringName.indexOf("613 ") === 0) {
       caption.appendChild(el("b", null, "613"));
       caption.appendChild(document.createTextNode(ringName.substring(3)));
     } else {
@@ -183,7 +183,7 @@
     }
     mid.appendChild(caption);
 
-    var randomName = "Random site in the " + ringName;
+    var randomName = "Random site: " + ringName;
     var random = el("a", {
       class: "dice",
       href: hop("random"),
@@ -193,7 +193,7 @@
     });
     random.appendChild(el("span", { "aria-hidden": "true" }, "\u23ce"));
 
-    var nextName = "Next site in the " + ringName;
+    var nextName = "Next site: " + ringName;
     var next = el("a", {
       class: "arrow",
       href: hop("next"),
