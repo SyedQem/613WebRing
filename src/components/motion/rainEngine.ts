@@ -39,12 +39,12 @@ const LAYERS = LAYER_DEFS.map((layer) => ({
 const HEAD_BOOST = 1.8;
 /**
  * Dim inside the text column. 0.15 * 1.8 * 0.29 = 0.0783, under the 0.08 cap.
- * On a phone the column is the whole screen, so the rain is faint there.
+ * Phones do not use this. A viewport under 720px uses MOBILE_DIM.
  */
 const CONTENT_DIM = 0.29;
-/** Phones dim the whole screen. 0.29 hides the far trail after about six
- * cells (alpha falls under the 0.012 draw floor). 0.55 keeps more of that
- * trail, and the 0.08 clamp still caps the bright head under the text. */
+/** Phones use MOBILE_DIM across the whole screen. 0.29 would hide the far
+ * trail after about six cells. 0.55 keeps more of that trail, and the 0.08
+ * clamp still caps the bright head. */
 const MOBILE_DIM = 0.55;
 const FPS = 30;
 /** While the page is still, 15 fps is enough and cheaper on a phone. */
@@ -159,13 +159,10 @@ export class RainEngine {
 
   /**
    * Pause draws one still frame. Play resumes the idle 15 fps loop, and
-   * scrolling lifts that to 30, unless the OS is asking for reduced motion.
+   * scrolling lifts that to 30. The caller already folds in reduced motion.
    */
   setMotion(on: boolean) {
-    const osReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    this.reduced = !on || osReduced;
+    this.reduced = !on;
     this.draw();
     this.sync();
   }
@@ -202,6 +199,15 @@ export class RainEngine {
     const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
     if (r.width === this.cssW && r.height === this.cssH && dpr === this.dpr)
       return;
+    // A phone address bar changes only the height, by well under 120px,
+    // while the page scrolls. Rebuilding columns for that blanks the field.
+    const addressBar =
+      this.cssH > 0 &&
+      r.width === this.cssW &&
+      dpr === this.dpr &&
+      r.width < 720 &&
+      Math.abs(r.height - this.cssH) < 120;
+    if (addressBar) return;
     const prevH = this.cssH;
     this.readContentMax();
     this.cssW = r.width;
