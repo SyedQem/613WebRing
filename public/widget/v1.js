@@ -1,10 +1,10 @@
 /*!
  * 613 Webring — embeddable widget v1 (immutable snapshot)
  * -------------------------------------------------------------------------
- * Drop this on your site to join the loop:
+ * Pin /widget/v1.js. integrity is WIDGET_V1_INTEGRITY in src/consts.ts.
  *
  *   <div id="webring-613"></div>
- *   <script src="https://www.613webring.ca/widget.js" defer></script>
+ *   <script src="https://www.613webring.ca/widget/v1.js" integrity="WIDGET_V1_INTEGRITY" crossorigin="anonymous" defer></script>
  *
  * The widget figures out which ring it belongs to from its own <script src>,
  * so it always points back to the right place. It renders inside a Shadow DOM

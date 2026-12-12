@@ -1,5 +1,5 @@
 ---
-import { SITE_URL } from "../consts";
+import { SITE_URL, WIDGET_V1_INTEGRITY } from "../consts";
 
 const scriptSnippet = `<!-- 613 Webring -->
 <div id="webring-613"></div>
@@ -9,7 +9,7 @@ const pinnedSnippet = `<!-- 613 Webring, pinned snapshot -->
 <div id="webring-613"></div>
 <script
   src="${SITE_URL}/widget/v1.js"
-  integrity="sha384-BqJgsF8umfPsaWCn0FY253zXXcNv0jZFw4/cOhZnTs+qFgDhbWEfKQlikGFBOBM3"
+  integrity="${WIDGET_V1_INTEGRITY}"
   crossorigin="anonymous"
   defer
 ></script>`;
