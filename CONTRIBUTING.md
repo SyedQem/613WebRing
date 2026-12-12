@@ -128,8 +128,9 @@ script-src https://www.613webring.ca
 img-src https://www.613webring.ca
 ```
 
-Sites that use `strict-dynamic` or a nonce must also nonce or hash this widget
-script, or the browser will refuse to run it.
+Sites that use `strict-dynamic` or a nonce must nonce this widget script, or
+the browser will refuse to run it. Hashing the external file needs
+`integrity`, and that hash breaks on every change to `widget.js`.
 
 The widget paints with a constructable stylesheet, which does not need
 `style-src 'unsafe-inline'`. The `<style>` fallback mainly matters for Safari
