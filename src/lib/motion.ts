@@ -1,7 +1,8 @@
 /**
- * Motion engine — Lenis smooth scroll + Motion (Framer) scroll reveals.
+ * Motion engine — Lenis smooth scroll.
  *
- * Components stay declarative via data-attributes:
+ * Scroll reveals are CSS view timelines (see global.css). They use the
+ * same data-attributes:
  *   data-reveal              → rise + fade + de-blur into view
  *   data-reveal="fade"       → fade + de-blur only (no translate)
  *   data-reveal-stagger      → stagger direct children into view
@@ -12,52 +13,7 @@
  * on that class, so with JS off / reduced-motion everything renders visible.
  * Any error here strips `.motion` to guarantee content is shown.
  */
-import { animate, inView, stagger } from "motion";
 import Lenis from "lenis";
-
-const EASE = [0.22, 0.61, 0.36, 1] as const;
-
-function reveals() {
-  inView(
-    "[data-reveal]",
-    (el) => {
-      const fade = el.getAttribute("data-reveal") === "fade";
-      animate(
-        el,
-        fade
-          ? { opacity: [0, 1], filter: ["blur(6px)", "blur(0px)"] }
-          : {
-              opacity: [0, 1],
-              y: [26, 0],
-              filter: ["blur(6px)", "blur(0px)"],
-            },
-        { duration: 0.75, ease: EASE },
-      );
-    },
-    // `amount` must be "some" (any pixel visible), not a fraction: a fixed
-    // fraction can never be reached by elements taller than the viewport
-    // (e.g. the member grid stacked to one column on a phone), leaving them
-    // permanently hidden.
-    { amount: "some", margin: "0px 0px -8% 0px" },
-  );
-
-  document
-    .querySelectorAll<HTMLElement>("[data-reveal-stagger]")
-    .forEach((box) => {
-      inView(
-        box,
-        () => {
-          const kids = box.querySelectorAll(":scope > *");
-          animate(
-            kids,
-            { opacity: [0, 1], y: [26, 0], filter: ["blur(6px)", "blur(0px)"] },
-            { duration: 0.65, ease: EASE, delay: stagger(0.07) },
-          );
-        },
-        { amount: "some" },
-      );
-    });
-}
 
 function parallax(lenis: Lenis) {
   const els = Array.from(
@@ -143,7 +99,6 @@ export function initMotion() {
       const fallback = window.setTimeout(resume, 6500);
     }
 
-    reveals();
     parallax(lenis);
     anchorScroll(lenis);
   } catch (err) {

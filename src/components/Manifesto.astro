@@ -1,5 +1,32 @@
 ---
-import ManifestoScene from "./motion/ManifestoScene.tsx";
+const lines = [
+  "Start anywhere.",
+  "Keep clicking.",
+  "Tour every builder in the 613",
+  "and land right back where you began.",
+];
 ---
 
-<ManifestoScene client:visible />
+<section id="manifesto" class="manifesto">
+  <div class="container manifesto-grid">
+    <div class="manifesto-visual" aria-hidden="true">
+      <p class="manifesto-mark">613</p>
+    </div>
+    <div class="manifesto-copy" data-reveal="fade">
+      <p class="eyebrow">How the ring works</p>
+      <h2 class="manifesto-statement">
+        {
+          lines.map((line) => (
+            <span class="m-line">
+              {line.split(" ").map((word) => (
+                <span class:list={["m-word", word === "613" && "m-word-hl"]}>
+                  {word}
+                </span>
+              ))}
+            </span>
+          ))
+        }
+      </h2>
+    </div>
+  </div>
+</section>
