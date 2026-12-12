@@ -43,7 +43,7 @@ jobs:
       - run: npm run format:check
 
   test:
-    name: Ring tests and types
+    name: Ring tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
