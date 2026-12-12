@@ -208,16 +208,32 @@ const memberListSchema = z.array(memberSchema).superRefine((list, ctx) => {
   }
 });
 
+/** Point a schema failure at the member's name, not only the array index. */
+export function formatMemberIssue(
+  issue: { path: readonly PropertyKey[]; message: string },
+  list: readonly unknown[],
+): string {
+  const index = issue.path[0];
+  const entry = typeof index === "number" ? list[index] : undefined;
+  let name = "";
+  if (entry && typeof entry === "object" && "name" in entry) {
+    const raw = (entry as { name: unknown }).name;
+    if (typeof raw === "string") name = raw.trim();
+  }
+  let located = "members";
+  for (const segment of issue.path) {
+    located +=
+      typeof segment === "number" ? `[${segment}]` : `.${String(segment)}`;
+  }
+  const where = name ? `${name} (${located})` : located;
+  return `  • ${where}: ${issue.message}`;
+}
+
 function validate(): Member[] {
   const result = memberListSchema.safeParse(rawMembers);
   if (!result.success) {
     const issues = result.error.issues
-      .map((i) => {
-        const where = i.path.length
-          ? `members[${i.path.join(".")}]`
-          : "members";
-        return `  • ${where}: ${i.message}`;
-      })
+      .map((issue) => formatMemberIssue(issue, rawMembers))
       .join("\n");
     throw new Error(
       "\n\n613 Webring — src/data/members.json failed validation:\n" +
