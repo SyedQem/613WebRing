@@ -3,26 +3,17 @@
  * Always exits 0. A missing widget on the first HTML response is a hint,
  * not a failure: some sites inject the script after load.
  *
- * Host compare matches ringKey: lowercase host, strip one leading www.
+ * Host compare uses ringKey from src/lib/ring.ts.
  */
 import { readFileSync, appendFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ringKey } from "../src/lib/ring.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const members = JSON.parse(
   readFileSync(join(root, "src/data/members.json"), "utf8"),
 );
-
-function ringKey(input) {
-  try {
-    const url = new URL(input);
-    const host = url.hostname.toLowerCase().replace(/^www\./, "");
-    return url.port ? `${host}:${url.port}` : host;
-  } catch {
-    return "";
-  }
-}
 
 function summarize(lines) {
   const text = lines.join("\n") + "\n";
@@ -30,6 +21,10 @@ function summarize(lines) {
   if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
   }
+}
+
+function cell(value) {
+  return String(value ?? "").replace(/\|/g, "/");
 }
 
 const rows = [];
@@ -59,16 +54,21 @@ for (const member of members) {
     const expected = ringKey(member.website);
     const actual = ringKey(response.url);
     row.host =
-      actual === expected ? "match" : `moved to ${actual || "unknown"}`;
+      actual === expected ? "match" : `moved to ${row.finalUrl || "unknown"}`;
     const body = await response.text();
-    const hasWidget = /widget(?:\/v\d+)?\.js/.test(body);
-    const hasRingLink = /613webring\.ca\/nav|webring-613/.test(body);
+    const hasWidget = /613webring\.ca\/widget(?:\/v\d+)?\.js/.test(body);
+    const hasRingLink = /class="webring-613"|613webring\.ca\/nav\?/.test(body);
     if (hasWidget) row.widget = "script";
     else if (hasRingLink) row.widget = "link";
     if (response.status >= 400) row.note = "HTTP error";
   } catch (error) {
     row.status = "error";
-    row.note = error.name === "AbortError" ? "timed out" : error.message;
+    const causeCode =
+      error.cause && typeof error.cause === "object" && "code" in error.cause
+        ? ` (${error.cause.code})`
+        : "";
+    row.note =
+      (error.name === "AbortError" ? "timed out" : error.message) + causeCode;
   } finally {
     clearTimeout(timer);
   }
@@ -84,9 +84,8 @@ const lines = [
   "| --- | --- | --- | --- | --- |",
 ];
 for (const row of rows) {
-  const note = row.note.replace(/\|/g, "/");
   lines.push(
-    `| ${row.name} | ${row.status} | ${row.host || ""} | ${row.widget} | ${note} |`,
+    `| ${cell(row.name)} | ${cell(row.status)} | ${cell(row.host)} | ${cell(row.widget)} | ${cell(row.note)} |`,
   );
 }
 const problems = rows.filter(
