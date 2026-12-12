@@ -99,6 +99,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const draggingRef = useRef<string | null>(null);
   const simRef = useRef<SimNode[]>([]);
+  const byIdRef = useRef(new Map<string, SimNode>());
   const rafRef = useRef<number>(0);
   const runningRef = useRef(false);
   const tickRef = useRef<() => void>(() => {});
@@ -189,6 +190,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
       };
     });
     simRef.current = initial;
+    byIdRef.current = new Map(initial.map((n) => [n.id, n]));
     setSimNodes(initial);
   }, [nodes, edges, size.w, size.h, degreeMap]);
 
@@ -224,6 +226,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
       }
 
       const byId = new Map(sim.map((n) => [n.id, n]));
+      byIdRef.current = byId;
       for (const edge of edges) {
         const a = byId.get(edge.source);
         const b = byId.get(edge.target);
@@ -343,7 +346,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
     if (!id) return;
     const { x, y } = getPointerPos(e.clientX, e.clientY);
     const sim = simRef.current;
-    const node = sim.find((n) => n.id === id);
+    const node = byIdRef.current.get(id);
     if (node) {
       node.x = x;
       node.y = y;
@@ -373,6 +376,8 @@ export default function NetworkGraph({ nodes, edges }: Props) {
         aria-label={`Ottawa builder network: ${summary}`}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onLostPointerCapture={onPointerUp}
         onPointerLeave={onPointerUp}
       >
         <defs>
@@ -433,6 +438,8 @@ export default function NetworkGraph({ nodes, edges }: Props) {
               className={`ng-node${active ? " ng-node-active" : ""}`}
               transform={`translate(${n.x}, ${n.y})`}
               onPointerDown={(e) => onPointerDown(n.id, e)}
+              onPointerCancel={onPointerUp}
+              onLostPointerCapture={onPointerUp}
               onMouseEnter={() => setHoveredId(n.id)}
               onMouseLeave={() => setHoveredId(null)}
               onFocus={() => setFocusedId(n.id)}
