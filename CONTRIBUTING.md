@@ -118,6 +118,22 @@ footer. Pick one:
 Please add the widget **before** your entry is merged. It's what keeps the loop
 connected for everyone.
 
+### Content Security Policy
+
+If your site already sets a Content-Security-Policy, add the ring host to the
+directives you have. Do not replace the policy with only these lines:
+
+```
+script-src https://www.613webring.ca
+img-src https://www.613webring.ca
+```
+
+Sites that use `strict-dynamic` must nonce this widget script.
+
+The widget paints with a constructable stylesheet, which does not need
+`style-src 'unsafe-inline'`. The `<style>` fallback mainly matters for Safari
+before 16.4. That element copies the script's nonce when one is set.
+
 ## Step 3: Open a pull request
 
 - Fork the repo (or use GitHub's web editor — the ✏️ on `members.json`).

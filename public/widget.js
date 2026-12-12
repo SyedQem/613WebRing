@@ -46,6 +46,26 @@
     return base + "/nav?dir=" + dir + "&site=" + encodeURIComponent(origin);
   }
 
+  // Constructable stylesheets are not blocked by a strict style-src.
+  // The style element is the fallback, mainly for Safari before 16.4.
+  function applyStyles(root, css) {
+    if (root.adoptedStyleSheets && typeof CSSStyleSheet === "function") {
+      try {
+        var sheet = new CSSStyleSheet();
+        sheet.replaceSync(css);
+        root.adoptedStyleSheets = [sheet];
+        return;
+      } catch (e) {
+        // fall through to <style>
+      }
+    }
+    var style = document.createElement("style");
+    style.textContent = css;
+    if (me && me.nonce) style.nonce = me.nonce;
+    if (root.firstChild) root.insertBefore(style, root.firstChild);
+    else root.appendChild(style);
+  }
+
   function el(tag, attrs, text) {
     var node = document.createElement(tag);
     if (attrs) {
@@ -123,7 +143,8 @@
       ".wr .arrow:hover{color:" +
       fg +
       "}" +
-      ".wr .mid{font-weight:600;letter-spacing:-.01em;padding-inline:.15rem .25rem}" +
+      ".wr .mid{font-weight:600;letter-spacing:-.01em;padding-inline:.15rem .25rem;min-width:0}" +
+      ".wr .mid span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}" +
       // Same as .arrow: ui-monospace paints first on Apple, and a local
       // JetBrains Mono still wins where that generic is missing.
       ".wr .mid b{font-family:ui-monospace,'JetBrains Mono',monospace;font-weight:700}" +
@@ -134,9 +155,6 @@
       fg +
       "}" +
       ".wr .mark{display:block;flex-shrink:0;width:22px;height:22px;object-fit:contain}";
-
-    var style = document.createElement("style");
-    style.textContent = css;
 
     var ringName = label;
     var nav = el("nav", {
@@ -174,7 +192,6 @@
       })
     );
     var caption = document.createElement("span");
-    caption.style.whiteSpace = "nowrap";
     if (ringName === "613" || ringName.indexOf("613 ") === 0) {
       caption.appendChild(el("b", null, "613"));
       caption.appendChild(document.createTextNode(ringName.substring(3)));
@@ -208,8 +225,8 @@
     nav.appendChild(random);
     nav.appendChild(next);
 
-    root.appendChild(style);
     root.appendChild(nav);
+    applyStyles(root, css);
   }
 
   if (document.readyState === "loading") {
