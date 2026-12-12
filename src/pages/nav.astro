@@ -7,7 +7,7 @@ import { safeJson } from "../lib/safe-json";
 // The ordered ring, inlined for the client redirect logic. Serialized as JSON
 // rather than define:vars so `<`, `>`, `&`, and U+2028/U+2029 in a website
 // can't break out of the script element.
-const navList = members.map((m) => ({ key: m.origin, website: m.website }));
+const navList = members.map((m) => ({ key: m.key, website: m.website }));
 ---
 
 <BaseLayout title="Hopping around the ring" noindex bare>
@@ -17,8 +17,20 @@ const navList = members.map((m) => ({ key: m.origin, website: m.website }));
     is:inline
     set:html={safeJson(navList)}
   />
+  <!-- If the bundled hop module never runs, show a link instead of spinning. -->
+  <script is:inline>
+    setTimeout(function () {
+      var root = document.documentElement;
+      if (!root.hasAttribute("data-webring-hop")) {
+        root.setAttribute("data-webring-stuck", "true");
+      }
+    }, 2500);
+  </script>
   <script>
     import { resolveHop } from "../lib/ring";
+
+    const root = document.documentElement;
+    root.setAttribute("data-webring-hop", "true");
 
     const dataEl = document.getElementById("nav-data");
     const navList = JSON.parse(dataEl?.textContent || "[]");
@@ -31,7 +43,8 @@ const navList = members.map((m) => ({ key: m.origin, website: m.website }));
     if (target?.website) {
       location.replace(target.website);
     } else {
-      document.documentElement.setAttribute("data-webring-unknown", "true");
+      // Present site, not on the ring. resolveHop returns null for that case.
+      root.setAttribute("data-webring-unknown", "true");
     }
   </script>
 
@@ -53,6 +66,30 @@ const navList = members.map((m) => ({ key: m.origin, website: m.website }));
           >. If you build in Ottawa, you're one pull request away from joining.
         </p>
       </div>
+
+      <div class="when-stuck">
+        <h1>The hop did not start</h1>
+        <p>
+          The redirect did not run. Continue on the
+          <a href="/">613 Webring</a>.
+        </p>
+      </div>
+
+      <noscript>
+        <div class="when-noscript">
+          <h1>Pick a stop on the ring</h1>
+          <p>JavaScript is off, so the automatic hop did not run.</p>
+          <ul>
+            {
+              members.map((member) => (
+                <li>
+                  <a href={member.website}>{member.name}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </noscript>
 
       <div class="nav-actions">
         <a class="btn btn-primary" href="/">Visit the 613 Webring</a>
@@ -118,15 +155,26 @@ const navList = members.map((m) => ({ key: m.origin, website: m.website }));
     }
   }
 
-  /* Toggle the two states purely from the <html> flag the inline script sets,
-     so there's no flash and no second script needed. */
-  .when-unknown {
+  /* The hop module sets data-webring-unknown when the caller is not on the ring.
+     data-webring-stuck is the timeout if that module never runs. */
+  .when-unknown,
+  .when-stuck {
     display: none;
   }
-  :global(html[data-webring-unknown="true"]) .when-redirecting {
+  :global(html[data-webring-unknown="true"]) .when-redirecting,
+  :global(html[data-webring-stuck="true"]) .when-redirecting {
     display: none;
   }
-  :global(html[data-webring-unknown="true"]) .when-unknown {
+  :global(html[data-webring-unknown="true"]) .when-unknown,
+  :global(html[data-webring-stuck="true"]) .when-stuck {
     display: block;
+  }
+  .when-noscript ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+  }
+  .when-noscript a {
+    color: var(--link, var(--text));
   }
 </style>
