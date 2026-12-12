@@ -1,6 +1,7 @@
 ---
 import MemberCard from "./MemberCard.astro";
 import { members, allTags, memberCount } from "../lib/members";
+import { safeJson } from "../lib/safe-json";
 
 // Compact list used by the client-side fuzzy search.
 const searchList = members.map((m) => ({
@@ -103,7 +104,7 @@ const searchList = members.map((m) => ({
   type="application/json"
   id="members-data"
   is:inline
-  set:html={JSON.stringify(searchList)}
+  set:html={safeJson(searchList)}
 />
 
 <style>
