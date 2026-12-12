@@ -243,16 +243,18 @@ const searchList = members.map((m) => ({
       return fusePromise;
     };
 
+    const searchText = entries.map((entry) => ({
+      id: entry.id,
+      hay: [entry.name, entry.role, entry.domain, entry.blurb, ...entry.tags]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase(),
+    }));
     const substringMatches = (q: string) => {
       const needle = q.toLowerCase();
       const ids = new Set<string>();
-      for (const card of cards) {
-        const blurb = card.querySelector(".mc-blurb")?.textContent || "";
-        const hay = `${card.dataset.search || ""} ${blurb}`.toLowerCase();
-        if (hay.includes(needle)) {
-          const id = card.dataset.id || "";
-          if (id) ids.add(id);
-        }
+      for (const entry of searchText) {
+        if (entry.hay.includes(needle)) ids.add(entry.id);
       }
       return ids;
     };
