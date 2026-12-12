@@ -30,22 +30,28 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
     import { resolveHop } from "../lib/ring";
 
     const root = document.documentElement;
-    root.setAttribute("data-webring-hop", "true");
-    root.removeAttribute("data-webring-stuck");
+    try {
+      const dataEl = document.getElementById("nav-data");
+      const navList = JSON.parse((dataEl && dataEl.textContent) || "[]");
+      const params = new URLSearchParams(location.search);
+      const target = resolveHop(navList, {
+        dir: params.get("dir") || "next",
+        site: params.get("site") || document.referrer || "",
+      });
 
-    const dataEl = document.getElementById("nav-data");
-    const navList = JSON.parse(dataEl?.textContent || "[]");
-    const params = new URLSearchParams(location.search);
-    const target = resolveHop(navList, {
-      dir: params.get("dir") || "next",
-      site: params.get("site") || document.referrer || "",
-    });
+      // Only mark the hop as started after parse and resolve succeed.
+      // A throw leaves data-webring-hop unset so the timeout can show stuck.
+      root.setAttribute("data-webring-hop", "true");
+      root.removeAttribute("data-webring-stuck");
 
-    if (target?.website) {
-      location.replace(target.website);
-    } else {
-      // Present site, not on the ring. resolveHop returns null for that case.
-      root.setAttribute("data-webring-unknown", "true");
+      if (target && target.website) {
+        location.replace(target.website);
+      } else {
+        // Present site, not on the ring. resolveHop returns null for that case.
+        root.setAttribute("data-webring-unknown", "true");
+      }
+    } catch (e) {
+      // Leave the stuck fallback available.
     }
   </script>
 
