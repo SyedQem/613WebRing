@@ -143,6 +143,7 @@
       fg +
       "}" +
       ".wr .mid{font-weight:600;letter-spacing:-.01em;padding-inline:.15rem .25rem}" +
+      ".wr .mid span{white-space:nowrap}" +
       // Same as .arrow: ui-monospace paints first on Apple, and a local
       // JetBrains Mono still wins where that generic is missing.
       ".wr .mid b{font-family:ui-monospace,'JetBrains Mono',monospace;font-weight:700}" +
@@ -190,7 +191,6 @@
       })
     );
     var caption = document.createElement("span");
-    caption.style.whiteSpace = "nowrap";
     if (ringName === "613" || ringName.indexOf("613 ") === 0) {
       caption.appendChild(el("b", null, "613"));
       caption.appendChild(document.createTextNode(ringName.substring(3)));
