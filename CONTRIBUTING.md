@@ -104,7 +104,7 @@ footer. Pick one:
 use `/widget/v1.js` with the integrity hash. Do not edit `v1.js` after publish.
 A later change gets a new file, such as `v2.js`. The digest is
 `WIDGET_V1_INTEGRITY` in `src/consts.ts`. CI checks that constant against
-`public/widget/v1.js`.
+`public/widget/v1.js`. `/widget/` holds only frozen versioned files (immutable cache).
 
 ```html
 <!-- 613 Webring, pinned -->
