@@ -13,7 +13,8 @@
  * Optional <script> attributes:
  *   data-target="#some-element"   where to mount (default: #webring-613, else <body>)
  *   data-theme="light" | "dark" | "auto"   (default: auto)
- *   data-label="613 Webring"      center label text
+ *   data-label="613 Webring"      center label text, also used as its accessible name
+ *   data-size="large"              opt-in 44px targets (default stays the compact pill)
  */
 (function () {
   "use strict";
@@ -23,7 +24,7 @@
     (function () {
       var s = document.getElementsByTagName("script");
       for (var i = s.length - 1; i >= 0; i--) {
-        if (s[i].src && /widget\.js(\?|$)/.test(s[i].src)) return s[i];
+        if (s[i].src && /widget\.js(\?|#|$)/.test(s[i].src)) return s[i];
       }
       return null;
     })();
@@ -39,18 +40,23 @@
   var theme = (me && me.getAttribute("data-theme")) || "auto";
   var label = (me && me.getAttribute("data-label")) || "613 Webring";
   var targetSel = me && me.getAttribute("data-target");
+  var large = me && me.getAttribute("data-size") === "large";
 
   function hop(dir) {
     return base + "/nav?dir=" + dir + "&site=" + encodeURIComponent(origin);
   }
 
-  /** Official BCO chrome mark — same asset as the site hero and favicon. */
-  function markImg() {
-    return (
-      '<img class="mark" src="' +
-      base +
-      '/bco-logo.png" width="22" height="22" alt="" decoding="async" />'
-    );
+  function el(tag, attrs, text) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      for (var key in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, key) && attrs[key] != null) {
+          node.setAttribute(key, attrs[key]);
+        }
+      }
+    }
+    if (text != null) node.appendChild(document.createTextNode(text));
+    return node;
   }
 
   function mount() {
@@ -76,7 +82,7 @@
 
     var bg = dark ? "#111111" : "#ffffff";
     var fg = dark ? "#f0f0f0" : "#080808";
-    var muted = dark ? "#9a9a9a" : "#666666";
+    var muted = dark ? "#bebebe" : "#4a4a4a";
     var border = dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.1)";
     var hoverBg = dark ? "#1a1a1a" : "#f0f0f0";
     var shadow = dark
@@ -102,6 +108,12 @@
       ";color:" +
       fg +
       "}" +
+      ".wr a:focus-visible{outline:2px solid " +
+      fg +
+      ";outline-offset:-2px}" +
+      "@media (prefers-reduced-motion:reduce){.wr a{transition:none}}" +
+      ".wr.lg{padding:1px;white-space:nowrap}" +
+      ".wr.lg a{box-sizing:border-box;justify-content:center;min-width:44px;min-height:44px}" +
       // Member sites do not load this font. ui-monospace paints first on
       // Apple. A local JetBrains Mono still wins where that generic is missing.
       ".wr .arrow{font-family:ui-monospace,'JetBrains Mono',monospace;font-size:12px;font-weight:600;letter-spacing:.02em;color:" +
@@ -122,32 +134,75 @@
       "}" +
       ".wr .mark{display:block;flex-shrink:0;width:22px;height:22px;object-fit:contain}";
 
-    var html =
-      "<style>" +
-      css +
-      "</style>" +
-      '<nav class="wr" aria-label="' +
-      label +
-      '">' +
-      '<a class="arrow" href="' +
-      hop("prev") +
-      '" title="Previous site in the ring" rel="noopener">&larr;</a>' +
-      '<a class="mid" href="' +
-      base +
-      '" title="' +
-      label +
-      '" rel="noopener" target="_blank">' +
-      markImg() +
-      "<span><b>613</b> Webring</span></a>" +
-      '<a class="dice" href="' +
-      hop("random") +
-      '" title="Random site in the ring" rel="noopener">&#9166;</a>' +
-      '<a class="arrow" href="' +
-      hop("next") +
-      '" title="Next site in the ring" rel="noopener">&rarr;</a>' +
-      "</nav>";
+    var style = document.createElement("style");
+    style.textContent = css;
 
-    root.innerHTML = html;
+    var nav = el("nav", {
+      class: large ? "wr lg" : "wr",
+      "aria-label": label,
+    });
+
+    var prev = el(
+      "a",
+      {
+        class: "arrow",
+        href: hop("prev"),
+        title: "Previous site in the ring",
+        "aria-label": "Previous site in the 613 Webring",
+        rel: "noopener",
+      },
+    );
+    prev.appendChild(el("span", { "aria-hidden": "true" }, "\u2190"));
+
+    var homeName = label + " home (opens in a new tab)";
+    var mid = el("a", {
+      class: "mid",
+      href: base || "/",
+      title: homeName,
+      "aria-label": homeName,
+      rel: "noopener",
+      target: "_blank",
+    });
+    mid.appendChild(
+      el("img", {
+        class: "mark",
+        src: base + "/bco-logo.png",
+        width: "22",
+        height: "22",
+        alt: "",
+        decoding: "async",
+      }),
+    );
+    var caption = document.createElement("span");
+    caption.appendChild(el("b", null, "613"));
+    caption.appendChild(document.createTextNode(" Webring"));
+    mid.appendChild(caption);
+
+    var random = el("a", {
+      class: "dice",
+      href: hop("random"),
+      title: "Random site in the ring",
+      "aria-label": "Random site in the 613 Webring",
+      rel: "noopener",
+    });
+    random.appendChild(el("span", { "aria-hidden": "true" }, "\u23ce"));
+
+    var next = el("a", {
+      class: "arrow",
+      href: hop("next"),
+      title: "Next site in the ring",
+      "aria-label": "Next site in the 613 Webring",
+      rel: "noopener",
+    });
+    next.appendChild(el("span", { "aria-hidden": "true" }, "\u2192"));
+
+    nav.appendChild(prev);
+    nav.appendChild(mid);
+    nav.appendChild(random);
+    nav.appendChild(next);
+
+    root.appendChild(style);
+    root.appendChild(nav);
   }
 
   if (document.readyState === "loading") {
