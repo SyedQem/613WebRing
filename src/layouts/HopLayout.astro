@@ -1,0 +1,39 @@
+---
+import "../styles/global.css";
+import { SITE_NAME } from "../consts";
+
+interface Props {
+  title?: string;
+}
+
+const { title = "Hopping around the ring" } = Astro.props;
+const pageTitle = `${title} · ${SITE_NAME}`;
+---
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <script is:inline>
+      document.documentElement.classList.remove("no-js");
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#080808" />
+    <meta name="color-scheme" content="dark only" />
+    <style is:inline>
+      html {
+        background: #080808;
+        color-scheme: dark;
+      }
+    </style>
+    <!-- Redirect scripts are next, before the site stylesheet. No fonts, no motion. -->
+    <slot name="head" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/png" href="/bco-logo.png" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
