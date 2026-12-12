@@ -114,6 +114,7 @@
       "@media (prefers-reduced-motion:reduce){.wr a{transition:none}}" +
       ".wr.lg{padding:1px;white-space:nowrap}" +
       ".wr.lg a{box-sizing:border-box;justify-content:center;min-width:44px;min-height:44px}" +
+      ".wr.lg a:focus-visible{outline-offset:-2px}" +
       // Member sites do not load this font. ui-monospace paints first on
       // Apple. A local JetBrains Mono still wins where that generic is missing.
       ".wr .arrow{font-family:ui-monospace,'JetBrains Mono',monospace;font-size:12px;font-weight:600;letter-spacing:.02em;color:" +
@@ -173,6 +174,7 @@
       })
     );
     var caption = document.createElement("span");
+    caption.style.whiteSpace = "nowrap";
     if (ringName.indexOf("613") === 0) {
       caption.appendChild(el("b", null, "613"));
       caption.appendChild(document.createTextNode(ringName.substring(3)));

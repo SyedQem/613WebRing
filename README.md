@@ -56,7 +56,8 @@ It takes three small steps and one pull request — full walkthrough in
    ```
 
    Add `data-size="large"` on that script if you want 44px targets. The default
-   pill stays compact.
+   pill stays compact. `data-label` replaces the visible center caption (it used
+   to affect only the accessible name). A long label stays on one line.
 
 3. **Open a pull request.** Automated checks validate your entry; a maintainer
    merges it and you're live. 🎉
