@@ -111,7 +111,7 @@ A later change gets a new file, such as `v2.js`. The digest is
 <div id="webring-613"></div>
 <script
   src="https://www.613webring.ca/widget/v1.js"
-  integrity="sha384-j6FOdWyVeXBp8x9PfdkrazV/mmTaxaDLMXjlwIftt6jRAF+9b3l+4ziRAF1HnIid"
+  integrity="sha384-jiV00yuDbQhwMpwbPaPuprialQGhuSZwdMiwqkrtyHcYiyzXPsN849R3/e8FLGb9"
   crossorigin="anonymous"
   defer
 ></script>

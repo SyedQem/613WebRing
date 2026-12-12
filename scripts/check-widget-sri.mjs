@@ -33,13 +33,19 @@ if (!contributing.includes(sri)) {
 const source = widget.toString("utf8");
 const commentEnd = source.indexOf("*/");
 const header = commentEnd === -1 ? source : source.slice(0, commentEnd);
-if (
-  !header.includes("/widget/v1.js") ||
-  !header.includes("integrity") ||
-  !header.includes('crossorigin="anonymous"')
-) {
+if (!header.includes("/widget/v1.js")) {
+  console.error("public/widget/v1.js header must mention /widget/v1.js");
+  process.exit(1);
+}
+if (!header.includes("join page or CONTRIBUTING.md")) {
   console.error(
-    "public/widget/v1.js header must show /widget/v1.js with integrity and crossorigin",
+    "public/widget/v1.js header must point at the join page or CONTRIBUTING.md",
+  );
+  process.exit(1);
+}
+if (/integrity\s*=/.test(header)) {
+  console.error(
+    "public/widget/v1.js header must not include an integrity attribute",
   );
   process.exit(1);
 }
