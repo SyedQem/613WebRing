@@ -4,7 +4,9 @@
  * island: it is on every page, so it must not cost a UI runtime.
  *
  * The numbers below are Jeremy Friesen's engine guards (idle fps, DPR cap,
- * glyph alpha cap, off-screen pause). The look of the field is unchanged.
+ * glyph alpha cap, off-screen pause). The alpha cap is 0.16, below the old
+ * mask peak of 0.22, so the BCO mark in the field is dimmer than before.
+ * That cap is what keeps text sitting on the field readable.
  */
 ---
 

@@ -102,20 +102,24 @@ html:not(.motion) {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
+}
+html[data-motion-user="off"] {
+  scroll-behavior: auto;
+}
+/* One freeze selector, used by the OS setting and by the footer Pause control. */
+@media (prefers-reduced-motion: reduce) {
+  :is(html, html *, html *::before, html *::after) {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
 }
-html[data-motion-user="off"] {
-  scroll-behavior: auto;
-}
-html[data-motion-user="off"] *,
-html[data-motion-user="off"] *::before,
-html[data-motion-user="off"] *::after {
+:is(
+  html[data-motion-user="off"],
+  html[data-motion-user="off"] *,
+  html[data-motion-user="off"] *::before,
+  html[data-motion-user="off"] *::after
+) {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;

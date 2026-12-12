@@ -34,10 +34,39 @@ export function pageHasMotion(): boolean {
 }
 
 /**
+ * Elements already on screen (or scrolled past) keep their revealed look when
+ * motion is turned back on. Otherwise `html.motion [data-reveal]` hides them
+ * again, including copy sitting above the viewport.
+ */
+function keepPassedReveals() {
+  const line = (window.innerHeight || 0) * 0.92;
+  document
+    .querySelectorAll<HTMLElement>("[data-reveal], [data-reveal-stagger]")
+    .forEach((el) => {
+      if (el.getBoundingClientRect().top >= line) return;
+      el.style.opacity = "1";
+      el.style.transform = "none";
+      el.style.filter = "none";
+    });
+}
+
+/**
+ * OS reduced motion turned on after load. Stop movement without rewriting the
+ * visitor's saved Pause/Play choice.
+ */
+export function applyOsReduced(): void {
+  const el = root();
+  const was = motionOn();
+  el.classList.remove("motion", "booting");
+  if (was) window.dispatchEvent(new CustomEvent(EVENT, { detail: false }));
+}
+
+/**
  * Persist the visitor's choice and apply it live. Turning motion on is refused
  * while the OS asks for reduced motion — that setting always wins.
  */
 export function setMotion(on: boolean): boolean {
+  if (on) keepPassedReveals();
   const allowed = on && pageHasMotion() && !osReducedMotion();
   try {
     localStorage.setItem(MOTION_KEY, on ? "on" : "off");

@@ -62,7 +62,8 @@
     };
 
     const onKey = (e: KeyboardEvent) => {
-      if (["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+      // Tab must keep moving focus. Only an explicit dismiss key skips.
+      if (e.key !== "Escape" && e.key !== "Enter" && e.key !== " ") return;
       finish();
     };
     window.addEventListener("keydown", onKey, true);
@@ -71,7 +72,7 @@
     });
     const skipTimer = window.setTimeout(() => {
       canSkip = true;
-      if (hint) hint.textContent = "Click or press any key to enter";
+      if (hint) hint.textContent = "Click, or press Escape, Enter, or Space";
     }, 650);
 
     const cell = 13;

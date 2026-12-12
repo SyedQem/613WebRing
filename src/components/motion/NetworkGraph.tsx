@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { EdgeType, NetworkEdge, NetworkNode } from "../../lib/members";
+import { motionOn, onMotionChange } from "../../lib/motion-pref";
 
 const PALETTE = [
   "#1c1c1c",
@@ -193,7 +194,9 @@ export default function NetworkGraph({ nodes, edges }: Props) {
     const cx = size.w / 2;
     const cy = size.h / 2;
 
+    let alive = true;
     const tick = () => {
+      if (!alive || !motionOn()) return;
       const sim = simRef.current;
       const dragId = draggingRef.current;
 
@@ -256,8 +259,20 @@ export default function NetworkGraph({ nodes, edges }: Props) {
       rafRef.current = requestAnimationFrame(tick);
     };
 
-    rafRef.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafRef.current);
+    const start = () => {
+      cancelAnimationFrame(rafRef.current);
+      if (motionOn()) rafRef.current = requestAnimationFrame(tick);
+    };
+    start();
+    const offMotion = onMotionChange((on) => {
+      if (on) start();
+      else cancelAnimationFrame(rafRef.current);
+    });
+    return () => {
+      alive = false;
+      offMotion();
+      cancelAnimationFrame(rafRef.current);
+    };
   }, [edges, size.w, size.h]);
 
   const getPointerPos = useCallback(

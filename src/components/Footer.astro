@@ -62,6 +62,8 @@ const year = new Date().getFullYear();
 
 <script>
   import {
+    MOTION_KEY,
+    applyOsReduced,
     motionOn,
     osReducedMotion,
     pageHasMotion,
@@ -70,16 +72,32 @@ const year = new Date().getFullYear();
 
   const btn = document.getElementById("motion-toggle");
   const label = btn?.querySelector(".motion-toggle-label");
-  if (btn && label && pageHasMotion() && !osReducedMotion()) {
+  const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (btn && label && pageHasMotion()) {
     const render = () => {
       const on = motionOn();
       label.textContent = on ? "Pause animations" : "Play animations";
       btn.dataset.state = on ? "playing" : "paused";
+      btn.hidden = osReducedMotion();
     };
     render();
-    btn.hidden = false;
     btn.addEventListener("click", () => {
+      if (osReducedMotion()) return;
       setMotion(!motionOn());
+      render();
+    });
+    reducedMq.addEventListener("change", () => {
+      if (reducedMq.matches) applyOsReduced();
+      else {
+        let stored: string | null = null;
+        try {
+          stored = localStorage.getItem(MOTION_KEY);
+        } catch {
+          /* ignore */
+        }
+        setMotion(stored !== "off");
+      }
       render();
     });
   }

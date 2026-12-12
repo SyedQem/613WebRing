@@ -1,8 +1,7 @@
 /**
  * AsciiEngine — a small, framework-agnostic renderer that paints a shimmering
  * field of `0`/`1` glyphs onto a <canvas>, optionally shaped by a logo / ring
- * mask. Used by AsciiField (ambient background), AsciiHero (the centerpiece)
- * and the boot loader.
+ * mask. Used by AsciiField (ambient background) and the boot loader.
  *
  * It owns its own sizing (ResizeObserver), animation loop (rAF with an fps
  * cap), tab-visibility pausing and an optional pointer ripple. Scroll reactivity
