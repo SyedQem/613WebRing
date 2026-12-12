@@ -24,6 +24,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The widget and the ASCII mask request public/bco-logo.png. The
+      # optimized mark is a copy in src/assets. They have to stay identical.
+      - run: cmp src/assets/bco-logo.png public/bco-logo.png
       - name: Check widget v1 integrity
         run: node scripts/check-widget-sri.mjs
       # `astro build` runs the Zod schema in src/lib/members.ts, so an invalid
