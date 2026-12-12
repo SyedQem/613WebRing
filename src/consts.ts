@@ -16,6 +16,10 @@ export const SITE_URL = "https://www.613webring.ca";
  */
 export const EXCLUDED_PATHS = ["/nav"];
 
+/** sha384 of public/widget/v1.js. scripts/check-widget-sri.mjs checks the file and CONTRIBUTING.md. */
+export const WIDGET_V1_INTEGRITY =
+  "sha384-jiV00yuDbQhwMpwbPaPuprialQGhuSZwdMiwqkrtyHcYiyzXPsN849R3/e8FLGb9";
+
 export const SITE_NAME = "613 Webring";
 export const SITE_TAGLINE =
   "The personal sites of Ottawa's builders, linked in a ring.";

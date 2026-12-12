@@ -24,7 +24,7 @@
     (function () {
       var s = document.getElementsByTagName("script");
       for (var i = s.length - 1; i >= 0; i--) {
-        if (s[i].src && /widget\.js(\?|#|$)/.test(s[i].src)) return s[i];
+        if (s[i].src && /(?:^|\/)widget(?:\/v\d+)?\.js(\?|#|$)/.test(s[i].src)) return s[i];
       }
       return null;
     })();
