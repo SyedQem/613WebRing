@@ -40,6 +40,10 @@ const CONTENT_DIM = 0.29;
  * trail, and the 0.08 clamp still caps the bright head under the text. */
 const MOBILE_DIM = 0.55;
 const FPS = 30;
+/** While the page is still, 15 fps is enough and cheaper on a phone. */
+const IDLE_FPS = 15;
+/** Near-layer head outside the text column. Same ceiling as the grid engine. */
+const EDGE_ALPHA = 0.16;
 const MAX_DPR = 1.5;
 const COLOR = "160,166,180";
 
@@ -239,7 +243,8 @@ export class RainEngine {
 
   private frame(now: number) {
     if (!this.running) return;
-    const interval = 1000 / FPS;
+    const scrolling = Math.abs(this.smoothV) > 30;
+    const interval = 1000 / (scrolling ? FPS : IDLE_FPS);
     if (now - this.last >= interval) {
       const dt = interval / 1000;
       this.last = now - ((now - this.last) % interval);
@@ -287,10 +292,10 @@ export class RainEngine {
           const trail = i === 0 ? HEAD_BOOST : Math.max(0, 1 - i / layer.trail);
           const fade = edgeFade(y, h);
           let a = layer.alpha * trail * fade * dim;
-          // Hard cap under the text column. Head boost times the near-layer
-          // alpha is 0.27; the column dim brings that to about 0.078, and this
-          // clamp catches the feather at the column edge.
-          if (a > 0.08 && dim < 1) a = Math.min(a, 0.08);
+          // Under the text column, peak alpha stays at or below 0.08. Outside
+          // it, the near-layer head would be 0.27; cap that at 0.16 so edge
+          // glyphs match the hardened grid and do not outshine nearby copy.
+          a = Math.min(a, dim < 1 ? 0.08 : EDGE_ALPHA);
           if (a <= 0.012) continue;
           ctx.globalAlpha = a;
           // Snapped to the cell grid. A 0 or 1 stays on that cell; it does not
