@@ -15,6 +15,8 @@ updates:
     cooldown:
       default-days: 4
     groups:
+      # Keep this group first. Dependabot puts a package in the first group
+      # it matches, and the minor/patch group below would swallow Astro.
       astro:
         patterns:
           - astro

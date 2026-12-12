@@ -21,40 +21,67 @@ function plainText(max: number, min?: number) {
   });
 }
 
+const URL_MESSAGE =
+  "must be a full URL starting with http:// or https://, e.g. https://your-site.com";
+
 /**
  * Full http(s) URL.
  *
- * `z.url()` is one check, so a value that is not a URL produces one error.
- * The character check runs only after that check passes.
+ * Trim first, then require a literal `http://` or `https://` before Zod's
+ * URL parser. That rejects `https:example.com`, which `new URL` accepts.
+ * The scheme check aborts, so a bad value is one error. The character
+ * check runs only after the URL check passes.
  */
 const httpsUrl = z
-  .url({
-    protocol: /^https?$/,
-    error:
-      "must be a full URL starting with http:// or https://, e.g. https://your-site.com",
-  })
+  .string()
+  .trim()
   .check(
-    z.refine((value) => !/[<>\u0000-\u001f\u2028\u2029]/.test(value), {
-      error: "cannot contain <, >, or control characters",
+    z.refine((value) => /^https?:\/\//i.test(value), {
+      abort: true,
+      error: URL_MESSAGE,
     }),
+  )
+  .pipe(
+    z
+      .url({
+        protocol: /^https?$/,
+        error: URL_MESSAGE,
+      })
+      .check(
+        z.refine((value) => !/[<>\u0000-\u001f\u2028\u2029]/.test(value), {
+          error: "cannot contain <, >, or control characters",
+        }),
+      ),
   );
+
+type LinkIssue = {
+  code?: string;
+  message?: string;
+  path?: PropertyKey[];
+};
+
+function isSpecificLinkIssue(item: LinkIssue): boolean {
+  return (
+    !!item.message &&
+    item.code !== "invalid_type" &&
+    !item.message.startsWith("Invalid input")
+  );
+}
 
 /**
  * Union failures in Zod 4 otherwise surface as "Invalid input".
- * Prefer a nested field error (a bad `type`) and fall back to the two
- * shapes a contributor is allowed to write.
+ * The string branch is listed first. When it failed for a real reason
+ * (a bad scheme, or `<` / a control character) rather than "expected
+ * string", use that message. Otherwise prefer a nested field error.
  */
-function linkUnionMessage(issue: {
-  errors?: { message?: string; path?: PropertyKey[] }[][];
-}): string {
-  const specific = (issue.errors ?? [])
+function linkUnionMessage(issue: { errors?: LinkIssue[][] }): string {
+  const groups = issue.errors ?? [];
+  const fromString = (groups[0] ?? []).find(isSpecificLinkIssue);
+  if (fromString?.message) return fromString.message;
+
+  const specific = groups
     .flat()
-    .find(
-      (item) =>
-        !!item.path?.length &&
-        !!item.message &&
-        !item.message.startsWith("Invalid input"),
-    );
+    .find((item) => isSpecificLinkIssue(item) && !!item.path?.length);
   if (specific?.message && specific.path) {
     return `${specific.path.join(".")}: ${specific.message}`;
   }
