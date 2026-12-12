@@ -45,6 +45,65 @@ describe("member schema", () => {
     assert.equal(found[0].includes("Invalid input"), false);
   });
 
+  it("lowercases tags and turns spaces into hyphens", () => {
+    const result = memberSchema.safeParse({
+      ...base,
+      tags: ["Full Stack", "full-stack", "AI"],
+    });
+    assert.equal(result.success, true);
+    if (result.success) {
+      assert.deepEqual(result.data.tags, ["full-stack", "ai"]);
+    }
+  });
+
+  it("aliases near-duplicate tags", () => {
+    const result = memberSchema.safeParse({
+      ...base,
+      tags: [
+        "fullstack",
+        "artificial-intelligence",
+        "Machine Learning",
+        "next.js",
+        "next js",
+        "react-js",
+        "react.js",
+        "node.js",
+        "node js",
+        "postgresql",
+      ],
+    });
+    assert.equal(result.success, true);
+    if (result.success) {
+      assert.deepEqual(result.data.tags, [
+        "full-stack",
+        "ai",
+        "ml",
+        "nextjs",
+        "react",
+        "nodejs",
+        "postgres",
+      ]);
+    }
+  });
+
+  it("accepts a tag written with a non-ASCII letter", () => {
+    const result = memberSchema.safeParse({ ...base, tags: ["café"] });
+    assert.equal(result.success, true);
+    if (result.success) assert.deepEqual(result.data.tags, ["café"]);
+  });
+
+  it("rejects a tag with no letter or number", () => {
+    const found = messages({ ...base, tags: ["!!!"] });
+    assert.equal(found.length, 1);
+    assert.match(found[0], /letter or number/);
+  });
+
+  it("rejects a tag that contains a comma", () => {
+    const found = messages({ ...base, tags: ["react,node"] });
+    assert.equal(found.length, 1);
+    assert.match(found[0], /comma/);
+  });
+
   it("trims a trailing space on a website URL", () => {
     const result = memberSchema.safeParse({
       ...base,
