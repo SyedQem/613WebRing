@@ -45,6 +45,23 @@ describe("member schema", () => {
     assert.equal(found[0].includes("Invalid input"), false);
   });
 
+  it("lowercases tags and turns spaces into hyphens", () => {
+    const result = memberSchema.safeParse({
+      ...base,
+      tags: ["Full Stack", "full-stack", "AI"],
+    });
+    assert.equal(result.success, true);
+    if (result.success) {
+      assert.deepEqual(result.data.tags, ["full-stack", "ai"]);
+    }
+  });
+
+  it("rejects a tag that contains a comma", () => {
+    const found = messages({ ...base, tags: ["react,node"] });
+    assert.equal(found.length, 1);
+    assert.match(found[0], /comma/);
+  });
+
   it("trims a trailing space on a website URL", () => {
     const result = memberSchema.safeParse({
       ...base,
