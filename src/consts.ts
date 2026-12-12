@@ -18,7 +18,7 @@ export const EXCLUDED_PATHS = ["/nav"];
 
 /** sha384 of public/widget/v1.js. scripts/check-widget-sri.mjs checks the file and CONTRIBUTING.md. */
 export const WIDGET_V1_INTEGRITY =
-  "sha384-Tob0kx5Hzw/IoQL7cgHJlRjZymDcrUA2vF3WOlQ/FQIwnw/tm0x1H697oViClPlr";
+  "sha384-j6FOdWyVeXBp8x9PfdkrazV/mmTaxaDLMXjlwIftt6jRAF+9b3l+4ziRAF1HnIid";
 
 export const SITE_NAME = "613 Webring";
 export const SITE_TAGLINE =
