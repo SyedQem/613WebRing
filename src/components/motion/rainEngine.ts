@@ -29,7 +29,7 @@ const LAYER_DEFS = [
   },
 ] as const;
 
-/** Font strings are built once. draw() only assigns one when the layer changes. */
+/** Font strings are built once. Each frame assigns them; a resize wipes canvas state. */
 const LAYERS = LAYER_DEFS.map((layer) => ({
   ...layer,
   font: `${layer.cell * 0.92}px ui-monospace, "JetBrains Mono", monospace`,
@@ -117,16 +117,12 @@ export class RainEngine {
   private lastScrollY = 0;
   private lastScrollT = 0;
   private ro?: ResizeObserver;
-  /** Which layer's font is already on the context. -1 until the first draw. */
-  private paintedLayer = -1;
 
   constructor(canvas: HTMLCanvasElement, reducedMotion: boolean) {
     this.canvas = canvas;
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) throw new Error("2D canvas context unavailable");
     this.ctx = ctx;
-    ctx.fillStyle = FILL;
-    ctx.textBaseline = "top";
     this.reduced = reducedMotion;
     this.onScroll = this.onScroll.bind(this);
     this.onVisibility = this.onVisibility.bind(this);
@@ -283,12 +279,13 @@ export class RainEngine {
   private draw() {
     const { ctx, cssW: w, cssH: h } = this;
     ctx.clearRect(0, 0, w, h);
+    // canvas.width in resize() clears fill, baseline, and font. Set them
+    // on every frame. The strings themselves are built once.
+    ctx.fillStyle = FILL;
+    ctx.textBaseline = "top";
 
     LAYERS.forEach((layer, li) => {
-      if (this.paintedLayer !== li) {
-        ctx.font = layer.font;
-        this.paintedLayer = li;
-      }
+      ctx.font = layer.font;
       const shift = this.scrollY * layer.parallax;
       const spanCells = Math.max(
         1,
