@@ -614,7 +614,9 @@ export default function NetworkGraph({ nodes, edges }: Props) {
         (initials ? `${initials}: ` : "") +
           `${n.name}, ${n.domain}. ` +
           (conns.length ? `${conns.join("; ")}. ` : "") +
-          "Opens in a new tab.",
+          // Same announcement as NewTab.astro. An svg link cannot hold that
+          // component, so the phrase lives on the accessible name.
+          "(opens in a new tab)",
       );
     }
     return labels;
