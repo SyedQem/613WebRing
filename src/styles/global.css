@@ -106,20 +106,22 @@ html:not(.motion) {
 html[data-motion-user="off"] {
   scroll-behavior: auto;
 }
-/* One freeze selector, used by the OS setting and by the footer Pause control. */
+/* One freeze list, used by the OS setting and by the footer Pause control.
+   Pseudo-elements cannot live inside :is(), so this stays a plain list. */
 @media (prefers-reduced-motion: reduce) {
-  :is(html, html *, html *::before, html *::after) {
+  html,
+  html *,
+  html *::before,
+  html *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
 }
-:is(
-  html[data-motion-user="off"],
-  html[data-motion-user="off"] *,
-  html[data-motion-user="off"] *::before,
-  html[data-motion-user="off"] *::after
-) {
+html[data-motion-user="off"],
+html[data-motion-user="off"] *,
+html[data-motion-user="off"] *::before,
+html[data-motion-user="off"] *::after {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;

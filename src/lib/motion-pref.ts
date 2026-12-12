@@ -38,15 +38,24 @@ export function pageHasMotion(): boolean {
  * motion is turned back on. Otherwise `html.motion [data-reveal]` hides them
  * again, including copy sitting above the viewport.
  */
+function markRevealed(el: HTMLElement) {
+  el.setAttribute("data-revealed", "");
+  el.style.opacity = "1";
+  el.style.transform = "none";
+  el.style.filter = "none";
+}
+
 function keepPassedReveals() {
   const line = (window.innerHeight || 0) * 0.92;
+  document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
+    if (el.getBoundingClientRect().top < line) markRevealed(el);
+  });
   document
-    .querySelectorAll<HTMLElement>("[data-reveal], [data-reveal-stagger]")
-    .forEach((el) => {
-      if (el.getBoundingClientRect().top >= line) return;
-      el.style.opacity = "1";
-      el.style.transform = "none";
-      el.style.filter = "none";
+    .querySelectorAll<HTMLElement>("[data-reveal-stagger]")
+    .forEach((box) => {
+      if (box.getBoundingClientRect().top >= line) return;
+      markRevealed(box);
+      box.querySelectorAll<HTMLElement>(":scope > *").forEach(markRevealed);
     });
 }
 
@@ -61,17 +70,18 @@ export function applyOsReduced(): void {
   if (was) window.dispatchEvent(new CustomEvent(EVENT, { detail: false }));
 }
 
-/**
- * Persist the visitor's choice and apply it live. Turning motion on is refused
- * while the OS asks for reduced motion — that setting always wins.
- */
-export function setMotion(on: boolean): boolean {
+/** Apply motion. `persist` is false when the OS preference changes and the
+ * visitor never saved a choice, so we do not write "on" into localStorage.
+ * Turning motion on is refused while the OS asks for reduced motion. */
+export function applyMotion(on: boolean, persist = true): boolean {
   if (on) keepPassedReveals();
   const allowed = on && pageHasMotion() && !osReducedMotion();
-  try {
-    localStorage.setItem(MOTION_KEY, on ? "on" : "off");
-  } catch {
-    /* storage blocked — the choice still applies for this page view */
+  if (persist) {
+    try {
+      localStorage.setItem(MOTION_KEY, on ? "on" : "off");
+    } catch {
+      /* storage blocked — the choice still applies for this page view */
+    }
   }
   if (on) root().removeAttribute("data-motion-user");
   else root().setAttribute("data-motion-user", "off");
@@ -82,6 +92,11 @@ export function setMotion(on: boolean): boolean {
     window.dispatchEvent(new CustomEvent(EVENT, { detail: allowed }));
   }
   return allowed;
+}
+
+/** Persist the visitor's choice and apply it live. */
+export function setMotion(on: boolean): boolean {
+  return applyMotion(on, true);
 }
 
 /** Run `cb` whenever motion is switched on or off. Returns an unsubscribe. */

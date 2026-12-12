@@ -195,10 +195,10 @@ export default function NetworkGraph({ nodes, edges }: Props) {
     const cy = size.h / 2;
 
     let alive = true;
-    const tick = () => {
-      if (!alive || !motionOn()) return;
+    const step = () => {
       const sim = simRef.current;
       const dragId = draggingRef.current;
+      let fastest = 0;
 
       for (let i = 0; i < sim.length; i++) {
         for (let j = i + 1; j < sim.length; j++) {
@@ -206,8 +206,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
           const b = sim[j];
           let dx = b.x - a.x;
           let dy = b.y - a.y;
-          let dist = Math.hypot(dx, dy) || 1;
-          const minDist = nodeRadius(a.degree) + nodeRadius(b.degree) + 24;
+          const dist = Math.hypot(dx, dy) || 1;
           const force = 4200 / (dist * dist);
           dx = (dx / dist) * force;
           dy = (dy / dist) * force;
@@ -228,7 +227,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
         if (!a || !b) continue;
         let dx = b.x - a.x;
         let dy = b.y - a.y;
-        let dist = Math.hypot(dx, dy) || 1;
+        const dist = Math.hypot(dx, dy) || 1;
         const ideal = 120 + nodeRadius(a.degree) + nodeRadius(b.degree);
         const force = (dist - ideal) * 0.04;
         dx = (dx / dist) * force;
@@ -253,15 +252,28 @@ export default function NetworkGraph({ nodes, edges }: Props) {
         n.y += n.vy;
         n.x = Math.max(40, Math.min(size.w - 40, n.x));
         n.y = Math.max(40, Math.min(size.h - 40, n.y));
+        fastest = Math.max(fastest, Math.hypot(n.vx, n.vy));
       }
+      return fastest;
+    };
 
-      setSimNodes([...sim]);
+    const settle = () => {
+      for (let i = 0; i < 800 && step() > 0.2; i++);
+      setSimNodes([...simRef.current]);
+    };
+
+    const tick = () => {
+      if (!alive || !motionOn()) return;
+      const fastest = step();
+      setSimNodes([...simRef.current]);
+      if (fastest < 0.2) return;
       rafRef.current = requestAnimationFrame(tick);
     };
 
     const start = () => {
       cancelAnimationFrame(rafRef.current);
       if (motionOn()) rafRef.current = requestAnimationFrame(tick);
+      else settle();
     };
     start();
     const offMotion = onMotionChange((on) => {

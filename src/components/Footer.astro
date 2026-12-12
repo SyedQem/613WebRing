@@ -63,6 +63,7 @@ const year = new Date().getFullYear();
 <script>
   import {
     MOTION_KEY,
+    applyMotion,
     applyOsReduced,
     motionOn,
     osReducedMotion,
@@ -96,7 +97,8 @@ const year = new Date().getFullYear();
         } catch {
           /* ignore */
         }
-        setMotion(stored !== "off");
+        if (stored === null) applyMotion(true, false);
+        else setMotion(stored !== "off");
       }
       render();
     });
