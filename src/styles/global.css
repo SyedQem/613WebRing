@@ -81,6 +81,12 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 5.5rem;
+  /* Solid dark canvas under every decorative layer. Body background alone
+     does not always paint the canvas: Firefox in light mode can leave it
+     white, and a blended grain layer then washes light text out (issue #20). */
+  color-scheme: dark;
+  background-color: #080808;
+  background-color: var(--bg);
 }
 html:not(.motion) {
   scroll-behavior: smooth;

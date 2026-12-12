@@ -3,6 +3,10 @@
  * Ambient backdrop — drifting gradient orbs and a fine film grain layered over
  * the ASCII field. Transparent base (the page colour comes from <body>), so the
  * digits behind it stay visible. Purely decorative.
+ *
+ * The grain is plain alpha. mix-blend-mode: overlay samples the canvas, and
+ * in Firefox light mode that canvas can be white, which washes the page out
+ * from under light text (issue #20).
  */
 ---
 
@@ -80,7 +84,6 @@
     opacity: 0.22;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: 180px 180px;
-    mix-blend-mode: overlay;
   }
 
   @keyframes orb-drift-a {

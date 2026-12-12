@@ -45,6 +45,9 @@ const ogImage = new URL(image, SITE_URL).href;
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#080808" />
+    <!-- Tell the browser this site is dark before CSS loads, so Firefox does
+         not paint a light canvas behind the page (issue #20). -->
+    <meta name="color-scheme" content="dark only" />
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
