@@ -1,5 +1,6 @@
 ---
 import BcoLogo from "./BcoLogo.astro";
+import NewTab from "./NewTab.astro";
 import { memberCount } from "../lib/members";
 import { BCO } from "../consts";
 ---
@@ -12,7 +13,7 @@ import { BCO } from "../consts";
           Presented by <a
             href={BCO.url}
             target="_blank"
-            rel="noopener noreferrer">{BCO.name}</a
+            rel="noopener noreferrer">{BCO.name}<NewTab /></a
           >
         </p>
 

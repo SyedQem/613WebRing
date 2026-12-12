@@ -1,5 +1,6 @@
 ---
 import BcoLogo from "./BcoLogo.astro";
+import NewTab from "./NewTab.astro";
 import { NAV_LINKS, SITE_NAME } from "../consts";
 
 // The link for the page being viewed gets aria-current (WCAG 2.4.8).
@@ -37,6 +38,7 @@ const isCurrent = (href: string) =>
               : {})}
           >
             {link.label}
+            {"external" in link && link.external && <NewTab />}
           </a>
         ))
       }

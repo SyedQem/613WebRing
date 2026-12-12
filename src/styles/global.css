@@ -530,6 +530,13 @@ html.booting #boot-cover {
 }
 
 /* ---- ACCESSIBILITY ------------------------------------------------------ */
+.new-tab-icon {
+  display: inline-block;
+  margin-inline-start: 0.28em;
+  vertical-align: 0.05em;
+  opacity: 0.8;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

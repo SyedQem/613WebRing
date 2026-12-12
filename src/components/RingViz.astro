@@ -59,7 +59,7 @@ const nodes = shown.map((m, i) => {
                 data-name={n.name}
                 data-domain={n.domain}
                 data-role={n.role ?? ""}
-                aria-label={`${n.name} — ${n.domain}`}
+                aria-label={`${n.name} — ${n.domain} (opens in a new tab)`}
               >
                 <circle class="node-halo" cx={n.x} cy={n.y} r="16" />
                 <circle class="node-dot" cx={n.x} cy={n.y} r="8" />
