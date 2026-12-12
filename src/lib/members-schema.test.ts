@@ -64,9 +64,11 @@ describe("member schema", () => {
         "artificial-intelligence",
         "Machine Learning",
         "next.js",
+        "next js",
         "react-js",
         "react.js",
         "node.js",
+        "node js",
         "postgresql",
       ],
     });
