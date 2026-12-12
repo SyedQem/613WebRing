@@ -142,8 +142,8 @@
       ".wr .arrow:hover{color:" +
       fg +
       "}" +
-      ".wr .mid{font-weight:600;letter-spacing:-.01em;padding-inline:.15rem .25rem}" +
-      ".wr .mid span{white-space:nowrap}" +
+      ".wr .mid{font-weight:600;letter-spacing:-.01em;padding-inline:.15rem .25rem;min-width:0}" +
+      ".wr .mid span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}" +
       // Same as .arrow: ui-monospace paints first on Apple, and a local
       // JetBrains Mono still wins where that generic is missing.
       ".wr .mid b{font-family:ui-monospace,'JetBrains Mono',monospace;font-weight:700}" +
