@@ -56,6 +56,28 @@ describe("member schema", () => {
     }
   });
 
+  it("aliases fullstack, react.js, node.js, and postgresql", () => {
+    const result = memberSchema.safeParse({
+      ...base,
+      tags: ["fullstack", "full-stack", "react.js", "node.js", "postgresql"],
+    });
+    assert.equal(result.success, true);
+    if (result.success) {
+      assert.deepEqual(result.data.tags, [
+        "full-stack",
+        "react",
+        "nodejs",
+        "postgres",
+      ]);
+    }
+  });
+
+  it("rejects a tag with no letter or number", () => {
+    const found = messages({ ...base, tags: ["!!!"] });
+    assert.equal(found.length, 1);
+    assert.match(found[0], /letter or number/);
+  });
+
   it("rejects a tag that contains a comma", () => {
     const found = messages({ ...base, tags: ["react,node"] });
     assert.equal(found.length, 1);
