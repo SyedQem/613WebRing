@@ -1,5 +1,12 @@
-# The embeddable widget runs with full page access on every member site.
+# Paths that decide what runs on member sites, or where ring visitors land.
 # https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-security/customizing-your-repository/about-code-owners
 
 /public/widget.js @SyedQem
 /public/widget/** @SyedQem
+/vercel.json @SyedQem
+/src/pages/nav.astro @SyedQem
+/src/lib/members.ts @SyedQem
+
+# Last match wins. Keeping this file owned means the lines above cannot be
+# deleted without the same review.
+/.github/CODEOWNERS @SyedQem

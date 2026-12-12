@@ -140,13 +140,19 @@ npm install
 npm run dev   # http://localhost:4321
 ```
 
-## Changing the widget
+## Changes that need a review
 
-`public/widget.js` (and anything under `public/widget/`) is not an ordinary
-static file. Member sites load it as JavaScript, so a bad change runs on every
-site in the ring. [CODEOWNERS](./.github/CODEOWNERS) names @SyedQem on those
-paths. Keep a widget change in its own small pull request, and do not fold it
-into an unrelated edit.
+[CODEOWNERS](./.github/CODEOWNERS) names @SyedQem on a few paths. The same
+owner is listed on `CODEOWNERS` itself, so those rules cannot be removed
+without that review.
+
+`public/widget.js` (and anything under `public/widget/`) is loaded as
+JavaScript on every member site. Keep a widget change in its own small pull
+request, and do not fold it into an unrelated edit.
+
+`vercel.json`, `src/pages/nav.astro`, and `src/lib/members.ts` control
+redirects and the ring navigator, which is where a visitor lands after they
+leave a member site. Treat edits there with the same care.
 
 ## Leaving the ring
 
