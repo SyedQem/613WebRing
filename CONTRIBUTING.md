@@ -133,7 +133,10 @@ Once it's merged, you're on the ring. Welcome to the loop. 🎉
 
 ## Running it locally (optional)
 
-You don't need to, but if you'd like to preview your card:
+You don't need to, but if you'd like to preview your card, use Node.js
+**22.23** or newer (`22.23.4` or above). Astro 7.5 refuses to start on an
+older 22.x release. `.nvmrc` is set to `22.23`, which selects the latest
+22.23 patch.
 
 ```bash
 npm install

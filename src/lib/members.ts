@@ -21,25 +21,45 @@ function plainText(max: number, min?: number) {
   });
 }
 
+/**
+ * Full http(s) URL.
+ *
+ * `z.url()` is one check, so a value that is not a URL produces one error.
+ * The character check runs only after that check passes.
+ */
 const httpsUrl = z
-  .string()
-  .trim()
-  .url({ message: "must be a full URL, e.g. https://your-site.com" })
-  .refine(
-    (value) => {
-      if (!/^https?:\/\//i.test(value)) return false;
-      try {
-        const url = new URL(value);
-        return url.protocol === "http:" || url.protocol === "https:";
-      } catch {
-        return false;
-      }
-    },
-    { message: "must start with http:// or https://" },
-  )
-  .refine((value) => !/[<>\u0000-\u001f\u2028\u2029]/.test(value), {
-    message: "cannot contain <, >, or control characters",
-  });
+  .url({
+    protocol: /^https?$/,
+    error:
+      "must be a full URL starting with http:// or https://, e.g. https://your-site.com",
+  })
+  .check(
+    z.refine((value) => !/[<>\u0000-\u001f\u2028\u2029]/.test(value), {
+      error: "cannot contain <, >, or control characters",
+    }),
+  );
+
+/**
+ * Union failures in Zod 4 otherwise surface as "Invalid input".
+ * Prefer a nested field error (a bad `type`) and fall back to the two
+ * shapes a contributor is allowed to write.
+ */
+function linkUnionMessage(issue: {
+  errors?: { message?: string; path?: PropertyKey[] }[][];
+}): string {
+  const specific = (issue.errors ?? [])
+    .flat()
+    .find(
+      (item) =>
+        !!item.path?.length &&
+        !!item.message &&
+        !item.message.startsWith("Invalid input"),
+    );
+  if (specific?.message && specific.path) {
+    return `${specific.path.join(".")}: ${specific.message}`;
+  }
+  return 'must be an http(s) URL, or { "url", "type" } where type is referred, collaborator, mentor, or friend';
+}
 
 /**
  * How one builder knows another. Directed, from the author's perspective.
@@ -55,10 +75,10 @@ export const relationshipType = z.enum([
 export type RelationshipType = z.infer<typeof relationshipType>;
 
 /** A link is either a bare URL (shorthand) or `{ url, type }`. */
-const linkSchema = z.union([
-  httpsUrl,
-  z.object({ url: httpsUrl, type: relationshipType.optional() }),
-]);
+const linkSchema = z.union(
+  [httpsUrl, z.object({ url: httpsUrl, type: relationshipType.optional() })],
+  { error: linkUnionMessage },
+);
 
 export const memberSchema = z.object({
   /** Display name. Required. */

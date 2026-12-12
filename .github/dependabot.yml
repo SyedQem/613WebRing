@@ -1,5 +1,9 @@
 # Keep npm packages and GitHub Actions current.
 # https://docs.github.com/en/code-security/dependabot/dependabot-version-updates
+#
+# Astro and @astrojs/* share one pull request. Other npm minor and patch
+# updates share another. Every GitHub Actions update shares one pull request.
+# Releases wait 4 days so a bad publish can be yanked before we take it.
 
 version: 2
 updates:
@@ -8,9 +12,28 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 4
+    groups:
+      astro:
+        patterns:
+          - astro
+          - "@astrojs/*"
+      npm-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 4
+    groups:
+      github-actions:
+        patterns:
+          - "*"
