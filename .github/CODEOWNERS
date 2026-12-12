@@ -13,7 +13,8 @@
 /astro.config.mjs @SyedQem
 /package.json @SyedQem
 /package-lock.json @SyedQem
-/.github/workflows/ @SyedQem
+# Whole directory: workflows, dependabot.yml, and this file.
+/.github/ @SyedQem
 
 # Last match wins. Keeping this file owned means the lines above cannot be
 # deleted without the same review.

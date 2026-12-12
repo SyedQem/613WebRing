@@ -155,7 +155,8 @@ redirects and the ring navigator, which is where a visitor lands after they
 leave a member site. `src/components/EmbedSnippet.astro` is the snippet
 members copy onto their sites. The same review covers `src/consts.ts`,
 `src/lib/safe-json.ts`, `astro.config.mjs`, `src/layouts/BaseLayout.astro`,
-`package.json`, `package-lock.json`, and `.github/workflows/`.
+`package.json`, `package-lock.json`, and everything under `.github/`
+(workflows, Dependabot, and this review list).
 
 `src/data/members.json` is intentionally not on that list. Adding yourself
 there is the normal pull request, and `src/lib/members.ts` checks the file
