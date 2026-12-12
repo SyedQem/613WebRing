@@ -56,20 +56,38 @@ describe("member schema", () => {
     }
   });
 
-  it("aliases fullstack, react.js, node.js, and postgresql", () => {
+  it("aliases near-duplicate tags", () => {
     const result = memberSchema.safeParse({
       ...base,
-      tags: ["fullstack", "full-stack", "react.js", "node.js", "postgresql"],
+      tags: [
+        "fullstack",
+        "artificial-intelligence",
+        "Machine Learning",
+        "next.js",
+        "react-js",
+        "react.js",
+        "node.js",
+        "postgresql",
+      ],
     });
     assert.equal(result.success, true);
     if (result.success) {
       assert.deepEqual(result.data.tags, [
         "full-stack",
+        "ai",
+        "ml",
+        "nextjs",
         "react",
         "nodejs",
         "postgres",
       ]);
     }
+  });
+
+  it("accepts a tag written with a non-ASCII letter", () => {
+    const result = memberSchema.safeParse({ ...base, tags: ["café"] });
+    assert.equal(result.success, true);
+    if (result.success) assert.deepEqual(result.data.tags, ["café"]);
   });
 
   it("rejects a tag with no letter or number", () => {
