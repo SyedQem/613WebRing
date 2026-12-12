@@ -219,7 +219,11 @@ const searchList = members.map((m) => ({
     );
 
     let fusePromise: Promise<import("fuse.js").default<Entry>> | null = null;
+    let fuseFailures = 0;
     const getFuse = () => {
+      if (fuseFailures >= 2) {
+        return Promise.reject(new Error("search index unavailable"));
+      }
       if (!fusePromise) {
         fusePromise = import("fuse.js")
           .then(({ default: Fuse }) => {
@@ -237,6 +241,7 @@ const searchList = members.map((m) => ({
           })
           .catch((err) => {
             fusePromise = null;
+            fuseFailures += 1;
             throw err;
           });
       }
