@@ -55,6 +55,9 @@ It takes three small steps and one pull request — full walkthrough in
    <script src="https://www.613webring.ca/widget.js" defer></script>
    ```
 
+   `/widget.js` keeps working for existing embeds. To pin a snapshot, see the
+   integrity snippet in [CONTRIBUTING.md](./CONTRIBUTING.md).
+
    Add `data-size="large"` on that script if you want 44px targets. The default
    pill stays compact. `data-label` replaces the visible center caption (it used
    to affect only the accessible name). A long label stays on one line.
