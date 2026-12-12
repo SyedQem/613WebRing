@@ -211,10 +211,15 @@ export class RainEngine {
     this.canvas.height = Math.floor(r.height * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.buildColumns(prevH);
-    if (this.reduced) this.draw();
+    // canvas.width just cleared the bitmap. Draw immediately so the field
+    // is not blank until the next tick. Pause has no tick at all.
+    this.draw();
   }
 
-  /** Read once per resize so the dim column stays tied to --maxw. */
+  /**
+   * --maxw is read only on resize, not every frame. The dim column stays
+   * put until the canvas size changes, even if the stylesheet value moves.
+   */
   private readContentMax() {
     const raw = getComputedStyle(document.documentElement)
       .getPropertyValue("--maxw")
