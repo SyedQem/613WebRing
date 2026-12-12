@@ -1,0 +1,300 @@
+/**
+ * Quiet rain: two depth layers of falling 0/1/613 glyphs.
+ *
+ * Far layer is small, dim, and slow. Near layer is larger. Trails fade out.
+ * The content column is dimmed and the top and bottom edges fade. Scroll
+ * shifts the layers (parallax) and eases fall speed up by at most 60%. It
+ * never brightens glyphs or changes the frame rate.
+ *
+ * Peak glyph alpha under the text column is kept at or below 0.08.
+ */
+
+const LAYERS = [
+  {
+    cell: 14,
+    speed: 26,
+    alpha: 0.075,
+    trail: 14,
+    columnDensity: 0.5,
+    parallax: 0.04,
+  },
+  {
+    cell: 20,
+    speed: 52,
+    alpha: 0.15,
+    trail: 12,
+    columnDensity: 0.26,
+    parallax: 0.1,
+  },
+] as const;
+
+/** Lead glyph is brighter than the trail behind it. */
+const HEAD_BOOST = 1.8;
+/**
+ * Dim inside the text column. 0.15 * 1.8 * 0.29 = 0.0783, under the 0.08 cap.
+ * On a phone the column is the whole screen, so the rain is faint there.
+ */
+const CONTENT_DIM = 0.29;
+const FPS = 30;
+const MAX_DPR = 1.5;
+const COLOR = "160,166,180";
+
+/** 0 or 1 stays on a cell. Some columns drop a three-cell "613" token at the head. */
+function glyphAt(
+  seed: number,
+  cell: number,
+  trailIndex: number,
+  layer: number,
+): string {
+  const token = hash(seed * 17 + layer * 3) > 0.55;
+  if (token && trailIndex < 3) return "613"[trailIndex];
+  return hash(seed * 131 + cell * 17 + layer) < 0.5 ? "0" : "1";
+}
+
+type Column = { x: number; head: number; seed: number; speed: number };
+
+function hash(n: number): number {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+function edgeFade(y: number, h: number): number {
+  const band = Math.max(24, h * 0.12);
+  if (y < band) return Math.max(0, y / band);
+  if (y > h - band) return Math.max(0, (h - y) / band);
+  return 1;
+}
+
+function contentDim(x: number, w: number): number {
+  if (w < 720) return CONTENT_DIM;
+  const col = Math.min(1120, w - 48);
+  const left = (w - col) / 2;
+  const right = left + col;
+  const feather = 56;
+  if (x <= left - feather || x >= right + feather) return 1;
+  if (x >= left + feather && x <= right - feather) return CONTENT_DIM;
+  const t =
+    x < left + feather
+      ? (x - (left - feather)) / (feather * 2)
+      : (right + feather - x) / (feather * 2);
+  return CONTENT_DIM + (1 - CONTENT_DIM) * (1 - Math.min(1, Math.max(0, t)));
+}
+
+export class RainEngine {
+  private canvas: HTMLCanvasElement;
+  private ctx: CanvasRenderingContext2D;
+  private reduced: boolean;
+  private dpr = 1;
+  private cssW = 0;
+  private cssH = 0;
+  private columns: Column[][] = [];
+  private raf = 0;
+  private last = 0;
+  private running = false;
+  private disposed = false;
+  private scrollY = 0;
+  private smoothV = 0;
+  private lastScrollY = 0;
+  private lastScrollT = 0;
+  private ro?: ResizeObserver;
+  private classObserver?: MutationObserver;
+
+  constructor(canvas: HTMLCanvasElement, reducedMotion: boolean) {
+    this.canvas = canvas;
+    const ctx = canvas.getContext("2d", { alpha: true });
+    if (!ctx) throw new Error("2D canvas context unavailable");
+    this.ctx = ctx;
+    this.reduced = reducedMotion;
+    this.onScroll = this.onScroll.bind(this);
+    this.onVisibility = this.onVisibility.bind(this);
+    this.resize = this.resize.bind(this);
+    this.frame = this.frame.bind(this);
+  }
+
+  start() {
+    this.resize();
+    this.ro = new ResizeObserver(this.resize);
+    this.ro.observe(this.canvas);
+    // The canvas is position:fixed and covers the viewport, so an
+    // IntersectionObserver never reports it off-screen.
+    window.addEventListener("scroll", this.onScroll, { passive: true });
+    document.addEventListener("visibilitychange", this.onVisibility);
+    this.classObserver = new MutationObserver(() => this.followMotionClass());
+    this.classObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    this.lastScrollY = window.scrollY;
+    this.lastScrollT = performance.now();
+    this.scrollY = window.scrollY;
+    this.draw();
+    void document.fonts?.ready.then(() => {
+      if (!this.disposed) this.draw();
+    });
+    this.sync();
+  }
+
+  destroy() {
+    this.disposed = true;
+    this.running = false;
+    cancelAnimationFrame(this.raf);
+    this.ro?.disconnect();
+    this.classObserver?.disconnect();
+    window.removeEventListener("scroll", this.onScroll);
+    document.removeEventListener("visibilitychange", this.onVisibility);
+  }
+
+  /**
+   * Pause draws one still frame. Play resumes the 30 fps loop unless the OS
+   * is asking for reduced motion, which always wins.
+   */
+  setMotion(on: boolean) {
+    const osReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    this.reduced = !on || osReduced;
+    this.draw();
+    this.sync();
+  }
+
+  /** The 4s failsafe in BaseLayout can strip `.motion` without an event. */
+  private followMotionClass() {
+    const on = document.documentElement.classList.contains("motion");
+    this.setMotion(on);
+  }
+
+  private sync() {
+    const should = !this.disposed && !this.reduced && !document.hidden;
+    if (should === this.running) return;
+    this.running = should;
+    cancelAnimationFrame(this.raf);
+    if (should) {
+      this.last = performance.now();
+      this.raf = requestAnimationFrame(this.frame);
+    }
+  }
+
+  private onVisibility() {
+    this.sync();
+  }
+
+  private onScroll() {
+    const now = performance.now();
+    const y = window.scrollY;
+    const dt = Math.max(16, now - this.lastScrollT);
+    const v = ((y - this.lastScrollY) / dt) * 1000;
+    this.smoothV += (v - this.smoothV) * 0.18;
+    this.lastScrollY = y;
+    this.lastScrollT = now;
+    this.scrollY = y;
+  }
+
+  private resize() {
+    const r = this.canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    if (r.width === this.cssW && r.height === this.cssH && dpr === this.dpr)
+      return;
+    const prevH = this.cssH;
+    this.cssW = r.width;
+    this.cssH = r.height;
+    this.dpr = dpr;
+    this.canvas.width = Math.floor(r.width * dpr);
+    this.canvas.height = Math.floor(r.height * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.buildColumns(prevH);
+    if (this.reduced) this.draw();
+  }
+
+  private buildColumns(prevH: number) {
+    this.columns = LAYERS.map((layer, li) => {
+      const count = Math.max(1, Math.ceil(this.cssW / layer.cell));
+      const cols: Column[] = [];
+      for (let i = 0; i < count; i++) {
+        const seed = hash(li * 10007 + i * 13 + 3);
+        if (seed > layer.columnDensity) continue;
+        const span = this.cssH + layer.trail * layer.cell;
+        const prev = this.columns[li]?.find(
+          (c) => Math.abs(c.x - i * layer.cell) < 2,
+        );
+        const head =
+          prev && prevH
+            ? (prev.head / (prevH + layer.trail * layer.cell)) * span
+            : seed * span;
+        cols.push({
+          x: i * layer.cell,
+          head,
+          seed,
+          speed: layer.speed * (0.82 + hash(seed * 50 + li) * 0.36),
+        });
+      }
+      return cols;
+    });
+  }
+
+  private frame(now: number) {
+    if (!this.running) return;
+    const interval = 1000 / FPS;
+    if (now - this.last >= interval) {
+      const dt = interval / 1000;
+      this.last = now - ((now - this.last) % interval);
+      this.advance(dt);
+      this.draw();
+      // Let a flick decay instead of holding the boosted speed.
+      this.smoothV *= 0.92;
+    }
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  private advance(dt: number) {
+    const ease = Math.min(Math.abs(this.smoothV) / 2500, 0.6);
+    const mul = 1 + ease;
+    LAYERS.forEach((layer, li) => {
+      const span = this.cssH + layer.trail * layer.cell;
+      for (const col of this.columns[li] ?? []) {
+        col.head += col.speed * mul * dt;
+        if (col.head > span) col.head -= span;
+      }
+    });
+  }
+
+  private draw() {
+    const { ctx, cssW: w, cssH: h } = this;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = `rgb(${COLOR})`;
+    ctx.textBaseline = "top";
+
+    LAYERS.forEach((layer, li) => {
+      ctx.font = `${layer.cell * 0.92}px ui-monospace, "JetBrains Mono", monospace`;
+      const shift = this.scrollY * layer.parallax;
+      for (const col of this.columns[li] ?? []) {
+        const dim = contentDim(col.x, w);
+        for (let i = 0; i < layer.trail; i++) {
+          const headCell = Math.floor((col.head - shift) / layer.cell);
+          const cell = headCell - i;
+          const spanCells = Math.max(
+            1,
+            Math.ceil((h + layer.trail * layer.cell) / layer.cell),
+          );
+          const wrapped = ((cell % spanCells) + spanCells) % spanCells;
+          const y = wrapped * layer.cell;
+          if (y > h) continue;
+          const trail = i === 0 ? HEAD_BOOST : Math.max(0, 1 - i / layer.trail);
+          const fade = edgeFade(y, h);
+          let a = layer.alpha * trail * fade * dim;
+          // Hard cap under the text column. Head boost times the near-layer
+          // alpha is 0.27; the column dim brings that to about 0.078, and this
+          // clamp catches the feather at the column edge.
+          if (a > 0.08 && dim < 1) a = Math.min(a, 0.08);
+          if (a <= 0.012) continue;
+          ctx.globalAlpha = a;
+          // Snapped to the cell grid. A 0 or 1 stays on that cell; it does not
+          // depend on the clock. A 613 token falls with the head.
+          const ch = glyphAt(col.seed, wrapped, i, li);
+          ctx.fillText(ch, col.x, y);
+        }
+      }
+    });
+    ctx.globalAlpha = 1;
+  }
+}
