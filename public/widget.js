@@ -46,6 +46,25 @@
     return base + "/nav?dir=" + dir + "&site=" + encodeURIComponent(origin);
   }
 
+  // Constructable stylesheets are not blocked by a strict style-src.
+  // The style element is the fallback, mainly for Safari before 16.4.
+  function applyStyles(root, css) {
+    if (root.adoptedStyleSheets && typeof CSSStyleSheet === "function") {
+      try {
+        var sheet = new CSSStyleSheet();
+        sheet.replaceSync(css);
+        root.adoptedStyleSheets = [sheet];
+        return;
+      } catch (e) {
+        // fall through to <style>
+      }
+    }
+    var style = document.createElement("style");
+    style.textContent = css;
+    if (root.firstChild) root.insertBefore(style, root.firstChild);
+    else root.appendChild(style);
+  }
+
   function el(tag, attrs, text) {
     var node = document.createElement(tag);
     if (attrs) {
@@ -135,9 +154,6 @@
       "}" +
       ".wr .mark{display:block;flex-shrink:0;width:22px;height:22px;object-fit:contain}";
 
-    var style = document.createElement("style");
-    style.textContent = css;
-
     var ringName = label;
     var nav = el("nav", {
       class: large ? "wr lg" : "wr",
@@ -208,8 +224,8 @@
     nav.appendChild(random);
     nav.appendChild(next);
 
-    root.appendChild(style);
     root.appendChild(nav);
+    applyStyles(root, css);
   }
 
   if (document.readyState === "loading") {
