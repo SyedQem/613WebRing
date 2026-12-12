@@ -30,7 +30,9 @@ if (!contributing.includes(sri)) {
   process.exit(1);
 }
 
-const header = widget.toString("utf8").split("\n").slice(0, 12).join("\n");
+const source = widget.toString("utf8");
+const commentEnd = source.indexOf("*/");
+const header = commentEnd === -1 ? source : source.slice(0, commentEnd);
 if (
   !header.includes("/widget/v1.js") ||
   !header.includes("integrity") ||
