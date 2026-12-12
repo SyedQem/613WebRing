@@ -70,9 +70,10 @@ function edgeFade(y: number, h: number): number {
   return 1;
 }
 
-function contentDim(x: number, w: number): number {
+function contentDim(x: number, w: number, maxw: number): number {
   if (w < 720) return MOBILE_DIM;
-  const col = Math.min(1120, w - 48);
+  // maxw is --maxw from global.css, the content column width.
+  const col = Math.min(maxw, w - 48);
   const left = (w - col) / 2;
   const right = left + col;
   const feather = 56;
@@ -92,6 +93,8 @@ export class RainEngine {
   private dpr = 1;
   private cssW = 0;
   private cssH = 0;
+  /** Content column width. Matches --maxw in global.css. */
+  private contentMax = 1120;
   private columns: Column[][] = [];
   private raf = 0;
   private last = 0;
@@ -188,6 +191,7 @@ export class RainEngine {
     if (r.width === this.cssW && r.height === this.cssH && dpr === this.dpr)
       return;
     const prevH = this.cssH;
+    this.readContentMax();
     this.cssW = r.width;
     this.cssH = r.height;
     this.dpr = dpr;
@@ -196,6 +200,15 @@ export class RainEngine {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.buildColumns(prevH);
     if (this.reduced) this.draw();
+  }
+
+  /** Read once per resize so the dim column stays tied to --maxw. */
+  private readContentMax() {
+    const raw = getComputedStyle(document.documentElement)
+      .getPropertyValue("--maxw")
+      .trim();
+    const n = parseFloat(raw);
+    this.contentMax = Number.isFinite(n) && n > 0 ? n : 1120;
   }
 
   private buildColumns(prevH: number) {
@@ -264,7 +277,7 @@ export class RainEngine {
         Math.ceil((h + layer.trail * layer.cell) / layer.cell),
       );
       for (const col of this.columns[li] ?? []) {
-        const dim = contentDim(col.x, w);
+        const dim = contentDim(col.x, w, this.contentMax);
         const headCell = Math.floor((col.head - shift) / layer.cell);
         for (let i = 0; i < layer.trail; i++) {
           const cell = headCell - i;

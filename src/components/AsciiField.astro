@@ -9,7 +9,6 @@
 
 <script>
   import { RainEngine } from "./motion/rainEngine";
-  import { motionOn } from "../lib/motion-pref";
 
   const canvas = document.getElementById(
     "ascii-field",
@@ -20,8 +19,10 @@
       "(prefers-reduced-motion: reduce)",
     ).matches;
     let engine: RainEngine | null = null;
+    const builtWithMotion =
+      document.documentElement.classList.contains("motion");
     try {
-      engine = new RainEngine(canvas, osReduced || !motionOn());
+      engine = new RainEngine(canvas, osReduced || !builtWithMotion);
     } catch {
       // No 2D context. The page still reads without the rain.
       engine = null;
@@ -32,7 +33,7 @@
       field.start();
       // One listener. A class change that does not flip motion (the boot
       // overlay, for example) must not redraw the rain.
-      let motion = document.documentElement.classList.contains("motion");
+      let motion = builtWithMotion;
       const watch = new MutationObserver(() => {
         const next = document.documentElement.classList.contains("motion");
         if (next === motion) return;
@@ -43,8 +44,13 @@
         attributes: true,
         attributeFilter: ["class"],
       });
-      // Honour a Pause that happened during the idle delay, before start().
-      field.setMotion(motion);
+      // Honour a Pause that landed during the idle delay. Skip the redraw
+      // when the class still matches the state the engine was built with.
+      const now = document.documentElement.classList.contains("motion");
+      if (now !== motion) {
+        motion = now;
+        field.setMotion(now);
+      }
     };
     if ("requestIdleCallback" in window) {
       window.requestIdleCallback(boot, { timeout: 1200 });
