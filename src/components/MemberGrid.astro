@@ -247,7 +247,9 @@ const searchList = members.map((m) => ({
       const needle = q.toLowerCase();
       const ids = new Set<string>();
       for (const card of cards) {
-        if ((card.dataset.search || "").includes(needle)) {
+        const blurb = card.querySelector(".mc-blurb")?.textContent || "";
+        const hay = `${card.dataset.search || ""} ${blurb}`.toLowerCase();
+        if (hay.includes(needle)) {
           const id = card.dataset.id || "";
           if (id) ids.add(id);
         }
