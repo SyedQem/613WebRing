@@ -81,11 +81,11 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 5.5rem;
-  /* Solid dark canvas under every decorative layer. Body background alone
-     does not always paint the canvas: Firefox in light mode can leave it
-     white, and a blended grain layer then washes light text out (issue #20). */
-  color-scheme: dark;
-  background-color: #080808;
+  /* Canvas colour, under the fixed ASCII field and ambient layers. Those
+     layers are body children with a negative z-index, so they paint above
+     this background and below in-flow content. An opaque body background
+     would cover them. Firefox in light mode otherwise leaves the canvas
+     white (issue #20). color-scheme: dark is set on :root above. */
   background-color: var(--bg);
 }
 html:not(.motion) {
@@ -111,7 +111,9 @@ body {
   font-size: 1rem;
   line-height: 1.65;
   color: var(--text);
-  background-color: var(--bg);
+  /* Keep transparent. The page colour lives on html. A solid body
+     background paints above the negative z-index backdrop layers. */
+  background-color: transparent;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
