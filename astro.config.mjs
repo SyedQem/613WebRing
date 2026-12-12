@@ -11,6 +11,12 @@ export default defineConfig({
   // domain is decided — every widget snippet and canonical link reads from it.
   site: SITE_URL,
   output: "static",
-  integrations: [react(), sitemap()],
+  integrations: [
+    react(),
+    sitemap({
+      // /nav is a redirector: noindex, and disallowed in robots.txt.
+      filter: (page) => !/\/nav\/?$/.test(page),
+    }),
+  ],
   trailingSlash: "ignore",
 });
