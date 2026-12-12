@@ -140,6 +140,14 @@ npm install
 npm run dev   # http://localhost:4321
 ```
 
+## Changing the widget
+
+`public/widget.js` (and anything under `public/widget/`) is not an ordinary
+static file. Member sites load it as JavaScript, so a bad change runs on every
+site in the ring. [CODEOWNERS](./.github/CODEOWNERS) names @SyedQem on those
+paths. Keep a widget change in its own small pull request, and do not fold it
+into an unrelated edit.
+
 ## Leaving the ring
 
 Open a pull request removing your entry from `members.json`, or message a

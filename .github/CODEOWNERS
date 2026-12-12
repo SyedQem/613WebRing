@@ -1,0 +1,5 @@
+# The embeddable widget runs with full page access on every member site.
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-security/customizing-your-repository/about-code-owners
+
+/public/widget.js @SyedQem
+/public/widget/** @SyedQem
