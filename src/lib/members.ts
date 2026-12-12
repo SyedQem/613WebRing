@@ -7,8 +7,8 @@
  * instead of silently shipping a broken card.
  */
 import { z } from "zod";
-import rawMembers from "../data/members.json";
-import { duplicateMemberErrors, ringKey } from "./ring";
+import rawMembers from "../data/members.json" with { type: "json" };
+import { duplicateMemberErrors, ringKey } from "./ring.ts";
 
 /**
  * Free-text member fields. `<` and `>` are rejected so a value can't carry
@@ -18,7 +18,7 @@ function plainText(max: number, min?: number) {
   const schema = z.string().trim().max(max);
   const bounded = min ? schema.min(min) : schema;
   return bounded.refine((value) => !/[<>]/.test(value), {
-    message: "cannot contain < or >",
+    error: "cannot contain < or >",
   });
 }
 
@@ -61,19 +61,18 @@ type LinkIssue = {
   path?: PropertyKey[];
 };
 
+/** Generic union misses. A real failure has its own code (format, value, custom). */
+const GENERIC_LINK_CODES = new Set(["invalid_type", "invalid_union"]);
+
 function isSpecificLinkIssue(item: LinkIssue): boolean {
-  return (
-    !!item.message &&
-    item.code !== "invalid_type" &&
-    !item.message.startsWith("Invalid input")
-  );
+  return !!item.message && !!item.code && !GENERIC_LINK_CODES.has(item.code);
 }
 
 /**
  * Union failures in Zod 4 otherwise surface as "Invalid input".
- * The string branch is listed first. When it failed for a real reason
- * (a bad scheme, or `<` / a control character) rather than "expected
- * string", use that message. Otherwise prefer a nested field error.
+ * The string branch is listed first. When its code is a real failure
+ * (format, value, or custom) rather than invalid_type, use that message.
+ * Otherwise prefer a nested field error.
  */
 function linkUnionMessage(issue: { errors?: LinkIssue[][] }): string {
   const groups = issue.errors ?? [];
@@ -165,7 +164,7 @@ const memberListSchema = z.array(memberSchema).superRefine((list, ctx) => {
     })),
   );
   for (const message of errors) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+    ctx.addIssue({ code: "custom", message });
   }
 });
 
