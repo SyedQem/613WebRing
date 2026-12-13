@@ -22,7 +22,7 @@ const pageTitle = `${title} · ${SITE_NAME}`;
         color-scheme: dark;
       }
     </style>
-    <!-- Redirect scripts are next, before the site stylesheet. No fonts, no motion. -->
+    <!-- Ring list and the stuck-timer fallback. The hop module is bundled into the body; do not put it in this slot. No fonts, no motion. -->
     <slot name="head" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, follow" />
