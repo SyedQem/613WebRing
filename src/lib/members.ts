@@ -121,7 +121,7 @@ const TAG_ALIASES: Record<string, string> = {
   "react.js": "react",
 };
 
-/** Long forms that normalize to this chip, so search can match "machine learning". */
+/** Long forms that normalize to this chip, so search can match "machine learning" or "full stack". */
 export function tagAliasPhrases(tag: string): string[] {
   const phrases: string[] = [];
   for (const [alias, canonical] of Object.entries(TAG_ALIASES)) {
@@ -130,6 +130,8 @@ export function tagAliasPhrases(tag: string): string[] {
     const spaced = alias.replace(/-/g, " ");
     if (spaced !== alias) phrases.push(spaced);
   }
+  const spacedCanonical = tag.replace(/-/g, " ");
+  if (spacedCanonical !== tag) phrases.push(spacedCanonical);
   return phrases;
 }
 

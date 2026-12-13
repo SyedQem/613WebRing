@@ -126,11 +126,18 @@ describe("member schema", () => {
   });
 
   it("keeps the long alias spellings for search", () => {
-    assert.deepEqual(tagAliasPhrases("ml"), [
-      "machine-learning",
-      "machine learning",
-    ]);
-    assert.ok(tagAliasPhrases("ai").includes("artificial intelligence"));
+    const ml = new Set(tagAliasPhrases("ml"));
+    assert.equal(ml.size, 2);
+    assert.equal(ml.has("machine-learning"), true);
+    assert.equal(ml.has("machine learning"), true);
+    assert.equal(
+      new Set(tagAliasPhrases("ai")).has("artificial intelligence"),
+      true,
+    );
+    assert.equal(
+      new Set(tagAliasPhrases("full-stack")).has("full stack"),
+      true,
+    );
   });
 
   it("trims a trailing space on a website URL", () => {
