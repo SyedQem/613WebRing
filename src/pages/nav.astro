@@ -19,18 +19,22 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
     set:html={safeJson(navList)}
   />
   <!--
-    The hop module is deferred, so it runs after the document parses and
-    before DOMContentLoaded. Start the clock then, and wait 4s, or a slow
-    phone flashes "The hop did not start" before the redirect.
+    The hop module is deferred, so it runs after parse and before
+    DOMContentLoaded. Wait 4s from there so a slow phone does not flash
+    the stuck state. A hung module request never fires DOMContentLoaded,
+    so an 8s timer started in the head is the ceiling. Whichever fires
+    first marks the hop stuck if it has not started.
   -->
   <script slot="head" is:inline>
+    function markHopStuck() {
+      var root = document.documentElement;
+      if (!root.hasAttribute("data-webring-hop")) {
+        root.setAttribute("data-webring-stuck", "true");
+      }
+    }
+    setTimeout(markHopStuck, 8000);
     document.addEventListener("DOMContentLoaded", function () {
-      setTimeout(function () {
-        var root = document.documentElement;
-        if (!root.hasAttribute("data-webring-hop")) {
-          root.setAttribute("data-webring-stuck", "true");
-        }
-      }, 4000);
+      setTimeout(markHopStuck, 4000);
     });
   </script>
   <!--
