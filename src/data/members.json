@@ -117,11 +117,20 @@
     "links": [{ "url": "https://salimdellali.com", "type": "referred" }]
   },
   {
+    "name": "Jeremy Friesen",
+    "website": "https://jeremy-friesen.com/",
+    "role": "Cyber Security Intern",
+    "location": "Ottawa, ON",
+    "tags": ["Full-stack", "Artificial Intelligence", "TypeScript", "react", "Machine Learning", "Python"],
+    "blurb": "Doing things!",
+    "links": [{ "url": "https://watson752.github.io/", "type": "friend" }, { "url": "https://saimhashmi.is-a.dev/", "type": "friend" }]
+},
+{
     "name": "Momen Ali",
     "website": "https://momenali.com/",
     "role": "Computer Systems Engineering @ Carleton University",
     "location": "Ottawa, ON",
     "tags": ["embedded", "real-time", "systems", "c/c++", "c#", "java", "typescript", "python", "developer-tools", "apis"],
     "blurb": "I build application software and real-time/embedded systems."
-  }
+}
 ]
