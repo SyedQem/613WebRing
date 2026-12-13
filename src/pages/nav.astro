@@ -40,12 +40,15 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
         site: params.get("site") || document.referrer || "",
       });
 
+      // Only mark the hop as started after parse and resolve succeed.
+      // A throw leaves data-webring-hop unset so the timeout can show stuck.
       root.setAttribute("data-webring-hop", "true");
       root.removeAttribute("data-webring-stuck");
 
       if (target && target.website) {
         location.replace(target.website);
       } else {
+        // Present site, not on the ring. resolveHop returns null for that case.
         root.setAttribute("data-webring-unknown", "true");
       }
     } catch (e) {
