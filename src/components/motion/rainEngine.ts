@@ -262,6 +262,15 @@ export class RainEngine {
 
   private frame(now: number) {
     if (!this.running) return;
+    // The boot failsafe strips the motion class without a motion-change event.
+    // Pause then sees motion already off and sends nothing, so the loop has
+    // to notice the class itself.
+    if (!document.documentElement.classList.contains("motion")) {
+      this.reduced = true;
+      this.draw();
+      this.sync();
+      return;
+    }
     const scrolling = Math.abs(this.smoothV) > 30;
     const interval = 1000 / (scrolling ? FPS : IDLE_FPS);
     if (now - this.last >= interval) {
@@ -278,11 +287,16 @@ export class RainEngine {
   private advance(dt: number) {
     const ease = Math.min(Math.abs(this.smoothV) / 2500, 0.6);
     const mul = 1 + ease;
+    const h = this.cssH;
     LAYERS.forEach((layer, li) => {
-      const span = this.cssH + layer.trail * layer.cell;
+      const spanCells = Math.max(
+        1,
+        Math.ceil((h + layer.trail * layer.cell) / layer.cell),
+      );
+      const span = spanCells * layer.cell;
       for (const col of this.columns[li] ?? []) {
         col.head += col.speed * mul * dt;
-        if (col.head > span) col.head -= span;
+        col.head = ((col.head % span) + span) % span;
       }
     });
   }
