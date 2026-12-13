@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formatMemberIssue, memberSchema } from "./members.ts";
+import { formatMemberIssue, memberSchema, tagAliasPhrases } from "./members.ts";
 
 const base = { name: "Ada Lovelace", website: "https://ada.dev" };
 
@@ -123,6 +123,14 @@ describe("member schema", () => {
     ]);
     assert.equal(unnamed.includes("Ada Lovelace"), false);
     assert.match(unnamed, /members: duplicate/);
+  });
+
+  it("keeps the long alias spellings for search", () => {
+    assert.deepEqual(tagAliasPhrases("ml"), [
+      "machine-learning",
+      "machine learning",
+    ]);
+    assert.ok(tagAliasPhrases("ai").includes("artificial intelligence"));
   });
 
   it("trims a trailing space on a website URL", () => {

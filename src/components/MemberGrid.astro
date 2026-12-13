@@ -1,6 +1,6 @@
 ---
 import MemberCard from "./MemberCard.astro";
-import { members, allTags, memberCount } from "../lib/members";
+import { members, allTags, memberCount, tagAliasPhrases } from "../lib/members";
 import { safeJson } from "../lib/safe-json";
 
 // Compact list used by the client-side fuzzy search.
@@ -10,7 +10,7 @@ const searchList = members.map((m) => ({
   role: m.role ?? "",
   domain: m.domain,
   blurb: m.blurb ?? "",
-  tags: m.tags ?? [],
+  tags: [...(m.tags ?? []), ...(m.tags ?? []).flatMap(tagAliasPhrases)],
 }));
 ---
 
