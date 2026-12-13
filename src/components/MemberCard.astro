@@ -7,14 +7,15 @@ interface Props {
 }
 const { member } = Astro.props;
 
-// Deterministic monogram shade (neutral greyscale steps) when no avatar.
+// Same greyscale steps as the network graph. The lightest (#4c4c4c) still
+// keeps the monogram (--text) above 7:1.
 const palette = [
   "#1c1c1c",
-  "#2a2a2a",
-  "#383838",
-  "#4a4a4a",
-  "#5c5c5c",
-  "#707070",
+  "#262626",
+  "#303030",
+  "#3a3a3a",
+  "#444444",
+  "#4c4c4c",
 ];
 const hash = [...member.name].reduce((a, c) => a + c.charCodeAt(0), 0);
 const swatch = palette[hash % palette.length];
