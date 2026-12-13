@@ -31,14 +31,12 @@ import { memberCount, linkCount, networkGraph } from "../lib/members";
   </section>
 
   <div class="container network-body">
-    {
-      linkCount === 0 ? (
-        <p class="network-empty" data-reveal="fade">
-          No connections yet — be the first to link yourself to another member
-          when you <a href="/join">join the ring</a>.
-        </p>
-      ) : null
-    }
+    {linkCount === 0 ? (
+      <p class="network-empty" data-reveal="fade">
+        No connections yet — be the first to link yourself to another member
+        when you <a href="/join">join the ring</a>.
+      </p>
+    ) : null}
 
     <div class="network-viz" data-reveal="fade">
       <NetworkGraph
@@ -52,24 +50,33 @@ import { memberCount, linkCount, networkGraph } from "../lib/members";
       <h2 class="section-title">Add your connections</h2>
       <p>
         When you add yourself to <code>members.json</code>, include a
-        <code>links</code> array pointing at other ring members you're connected to.
-        Tag each one so the graph shows <em>how</em> you know them:
+        <code>links</code> array pointing at other ring members you're connected
+        to. Tag each one so the graph shows <em>how</em> you know them:
       </p>
       <ul class="rel-key">
-        <li><code>referred</code> — they brought you into the ring</li>
-        <li><code>collaborator</code> — you've built something together</li>
-        <li><code>mentor</code> — they mentor you</li>
-        <li><code>friend</code> — a friend in the 613</li>
+        <li>
+          <code>referred</code> — they brought you into the ring
+        </li>
+        <li>
+          <code>collaborator</code> — you've built something together
+        </li>
+        <li>
+          <code>mentor</code> — they mentor you
+        </li>
+        <li>
+          <code>friend</code> — a friend in the 613
+        </li>
       </ul>
-      <pre
-        class="code-card"><code>{`"links": [
+      <pre class="code-card"><code>{`"links": [
   { "url": "https://zahin.org", "type": "mentor" },
   "https://builderscollective.ca"
 ]`}</code></pre>
       <p class="rel-note">
         A plain URL still works as shorthand — it shows as a neutral connection.
       </p>
-      <a class="btn btn-primary" href="/join">Join or update your entry</a>
+      <a class="btn btn-primary" href="/join">
+        Join or update your entry
+      </a>
     </section>
   </div>
 </BaseLayout>

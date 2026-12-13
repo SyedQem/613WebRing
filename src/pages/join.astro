@@ -86,9 +86,13 @@ const faqs = [
   <div class="container join-body">
     <!-- Step 1 -->
     <section class="step" data-reveal>
-      <div class="step-marker"><span>1</span></div>
+      <div class="step-marker">
+        <span>1</span>
+      </div>
       <div class="step-content">
-        <h2>Add your entry to <code>members.json</code></h2>
+        <h2>
+          Add your entry to <code>members.json</code>
+        </h2>
         <p>
           Append an object to the end of the array in
           <code>src/data/members.json</code>. Only <strong>name</strong> and
@@ -97,21 +101,19 @@ const faqs = [
         <pre class="code-card"><code>{entryExample}</code></pre>
 
         <div class="fields">
-          {
-            fields.map((f) => (
-              <div class="field-row">
-                <code class="field-name">
-                  {f.name}
-                  {f.req ? (
-                    <span class="req">required</span>
-                  ) : (
-                    <span class="opt">optional</span>
-                  )}
-                </code>
-                <span class="field-desc">{f.desc}</span>
-              </div>
-            ))
-          }
+          {fields.map((f) => (
+            <div class="field-row">
+              <code class="field-name">
+                {f.name}
+                {f.req ? (
+                  <span class="req">required</span>
+                ) : (
+                  <span class="opt">optional</span>
+                )}
+              </code>
+              <span class="field-desc">{f.desc}</span>
+            </div>
+          ))}
         </div>
 
         <a
@@ -120,20 +122,23 @@ const faqs = [
           target="_blank"
           rel="noopener noreferrer"
         >
-          Edit members.json on GitHub<NewTab />
+          Edit members.json on GitHub
+          <NewTab />
         </a>
       </div>
     </section>
 
     <!-- Step 2 -->
     <section class="step" data-reveal>
-      <div class="step-marker"><span>2</span></div>
+      <div class="step-marker">
+        <span>2</span>
+      </div>
       <div class="step-content">
         <h2>Drop the widget on your site</h2>
         <p>
           Add one of these to your site's footer so visitors can hop to your
-          neighbours in the ring. This is what makes it a <em>ring</em> — please add
-          it before your entry is merged.
+          neighbours in the ring. This is what makes it a <em>ring</em> — please
+          add it before your entry is merged.
         </p>
         <EmbedSnippet />
       </div>
@@ -141,7 +146,9 @@ const faqs = [
 
     <!-- Step 3 -->
     <section class="step" data-reveal>
-      <div class="step-marker"><span>3</span></div>
+      <div class="step-marker">
+        <span>3</span>
+      </div>
       <div class="step-content">
         <h2>Open your pull request</h2>
         <p>
@@ -156,7 +163,8 @@ const faqs = [
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open a pull request<NewTab />
+            Open a pull request
+            <NewTab />
           </a>
           <a
             class="btn"
@@ -164,7 +172,8 @@ const faqs = [
             target="_blank"
             rel="noopener noreferrer"
           >
-            Read CONTRIBUTING.md<NewTab />
+            Read CONTRIBUTING.md
+            <NewTab />
           </a>
         </div>
       </div>
@@ -174,14 +183,12 @@ const faqs = [
     <section class="faq" data-reveal="fade">
       <h2 class="section-title">Questions</h2>
       <div class="faq-list">
-        {
-          faqs.map((item) => (
-            <details class="faq-item">
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
-            </details>
-          ))
-        }
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
       </div>
     </section>
   </div>

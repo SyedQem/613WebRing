@@ -20,28 +20,25 @@ const isCurrent = (href: string) =>
     >
       <BcoLogo size={28} class="brand-logo" />
       <span class="brand-text">
-        <span class="brand-613">613</span><span class="brand-rest"
-          >/WEBRING</span
-        >
+        <span class="brand-613">613</span>
+        <span class="brand-rest">/WEBRING</span>
       </span>
     </a>
 
     <nav class="nav-links" id="nav-links-menu" aria-label="Primary">
-      {
-        NAV_LINKS.map((link) => (
-          <a
-            href={link.href}
-            class="nav-link"
-            aria-current={isCurrent(link.href) ? "page" : undefined}
-            {...("external" in link && link.external
-              ? { target: "_blank", rel: "noopener noreferrer" }
-              : {})}
-          >
-            {link.label}
-            {"external" in link && link.external && <NewTab />}
-          </a>
-        ))
-      }
+      {NAV_LINKS.map((link) => (
+        <a
+          href={link.href}
+          class="nav-link"
+          aria-current={isCurrent(link.href) ? "page" : undefined}
+          {...("external" in link && link.external
+            ? { target: "_blank", rel: "noopener noreferrer" }
+            : {})}
+        >
+          {link.label}
+          {"external" in link && link.external && <NewTab />}
+        </a>
+      ))}
     </nav>
 
     <div class="nav-actions">
@@ -60,8 +57,10 @@ const isCurrent = (href: string) =>
       <a
         class="btn btn-primary nav-cta"
         href="/join"
-        aria-current={isCurrent("/join") ? "page" : undefined}>Join</a
+        aria-current={isCurrent("/join") ? "page" : undefined}
       >
+        Join
+      </a>
     </div>
   </div>
 </header>

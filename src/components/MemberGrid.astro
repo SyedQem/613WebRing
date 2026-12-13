@@ -37,13 +37,19 @@ const searchList = members.map((m) => ({
             fill="none"
             aria-hidden="true"
           >
-            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"
+            <circle
+              cx="11"
+              cy="11"
+              r="7"
+              stroke="currentColor"
+              stroke-width="2"
             ></circle>
             <path
               d="m20 20-3.2-3.2"
               stroke="currentColor"
               stroke-width="2"
-              stroke-linecap="round"></path>
+              stroke-linecap="round"
+            ></path>
           </svg>
           <input
             id="member-search"
@@ -55,30 +61,28 @@ const searchList = members.map((m) => ({
         </label>
       </div>
 
-      {
-        allTags.length > 0 && (
-          <div class="md-tags" role="group" aria-label="Filter by tag">
+      {allTags.length > 0 && (
+        <div class="md-tags" role="group" aria-label="Filter by tag">
+          <button
+            class="chip is-active"
+            type="button"
+            data-tag=""
+            aria-pressed="true"
+          >
+            All
+          </button>
+          {allTags.map((t) => (
             <button
-              class="chip is-active"
+              class="chip"
               type="button"
-              data-tag=""
-              aria-pressed="true"
+              data-tag={t}
+              aria-pressed="false"
             >
-              All
+              {t}
             </button>
-            {allTags.map((t) => (
-              <button
-                class="chip"
-                type="button"
-                data-tag={t}
-                aria-pressed="false"
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-        )
-      }
+          ))}
+        </div>
+      )}
     </div>
 
     <p class="md-count" id="member-count" role="status">
@@ -86,13 +90,14 @@ const searchList = members.map((m) => ({
     </p>
 
     <div class="member-grid" id="member-grid" data-reveal-stagger>
-      {members.map((m) => <MemberCard member={m} />)}
+      {members.map((m) => (
+        <MemberCard member={m} />
+      ))}
     </div>
 
     <p class="md-empty" id="member-empty" hidden>
-      No builders match that yet — try a broader search, or <a href="/join"
-        >add yourself to the ring</a
-      >.
+      No builders match that yet — try a broader search, or{" "}
+      <a href="/join">add yourself to the ring</a>.
     </p>
   </div>
 </section>
@@ -103,7 +108,6 @@ const searchList = members.map((m) => ({
   is:inline
   set:html={safeJson(searchList)}
 />
-
 <style>
   .md-head {
     max-width: 60ch;

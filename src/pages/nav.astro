@@ -64,15 +64,17 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
       <div class="when-redirecting">
         <div class="spinner" aria-hidden="true"></div>
         <h1>Hopping around the ring…</h1>
-        <p>Taking you to the next stop on the <strong>613 Webring</strong>.</p>
+        <p>
+          Taking you to the next stop on the <strong>613 Webring</strong>.
+        </p>
       </div>
 
       <div class="when-unknown">
         <h1>This site isn't on the ring… yet</h1>
         <p>
-          We couldn't find the site you came from in the <strong
-            >613 Webring</strong
-          >. If you build in Ottawa, you're one pull request away from joining.
+          We couldn't find the site you came from in the{" "}
+          <strong>613 Webring</strong>. If you build in Ottawa, you're one pull
+          request away from joining.
         </p>
       </div>
 
@@ -94,21 +96,25 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
           <h1>Pick a stop on the ring</h1>
           <p>JavaScript is off, so the automatic hop did not run.</p>
           <ul role="list">
-            {
-              members.map((member) => (
-                <li>
-                  <a href={member.website}>{member.name}</a>
-                </li>
-              ))
-            }
+            {members.map((member) => (
+              <li>
+                <a href={member.website}>{member.name}</a>
+              </li>
+            ))}
           </ul>
         </div>
       </noscript>
 
       <div class="nav-actions">
-        <a class="btn btn-primary" href="/">Visit the 613 Webring</a>
-        <a class="btn" href="/nav?dir=random">Surprise me</a>
-        <a class="btn" href="/join">Join the ring</a>
+        <a class="btn btn-primary" href="/">
+          Visit the 613 Webring
+        </a>
+        <a class="btn" href="/nav?dir=random">
+          Surprise me
+        </a>
+        <a class="btn" href="/join">
+          Join the ring
+        </a>
       </div>
     </div>
   </section>

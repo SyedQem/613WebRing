@@ -12,23 +12,22 @@ interface Props {
 const { icon = true } = Astro.props;
 ---
 
-{
-  icon && (
-    <svg
-      class="new-tab-icon"
-      viewBox="0 0 12 12"
-      width="0.72em"
-      height="0.72em"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M3.5 2.5h6v6M9.5 2.5 2.5 9.5"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-  )
-}<span class="visually-hidden"> (opens in a new tab)</span>
+{icon && (
+  <svg
+    class="new-tab-icon"
+    viewBox="0 0 12 12"
+    width="0.72em"
+    height="0.72em"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M3.5 2.5h6v6M9.5 2.5 2.5 9.5"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+)}
+<span class="visually-hidden"> (opens in a new tab)</span>
