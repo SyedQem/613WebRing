@@ -41,27 +41,25 @@ const initials = member.name
   data-tags={(member.tags ?? []).join(",")}
 >
   <div class="mc-head">
-    {
-      member.avatar ? (
-        <img
-          class="mc-avatar"
-          src={member.avatar}
-          alt=""
-          loading="lazy"
-          width="48"
-          height="48"
-          referrerpolicy="no-referrer"
-        />
-      ) : (
-        <span
-          class="mc-avatar mc-monogram"
-          style={`--swatch:${swatch}`}
-          aria-hidden="true"
-        >
-          {initials || "·"}
-        </span>
-      )
-    }
+    {member.avatar ? (
+      <img
+        class="mc-avatar"
+        src={member.avatar}
+        alt=""
+        loading="lazy"
+        width="48"
+        height="48"
+        referrerpolicy="no-referrer"
+      />
+    ) : (
+      <span
+        class="mc-avatar mc-monogram"
+        style={`--swatch:${swatch}`}
+        aria-hidden="true"
+      >
+        {initials || "·"}
+      </span>
+    )}
     <div class="mc-id">
       <span class="mc-name">{member.name}</span>
       {member.role && <span class="mc-role">{member.role}</span>}
@@ -84,19 +82,18 @@ const initials = member.name
           stroke="currentColor"
           stroke-width="2"
           stroke-linecap="round"
-          stroke-linejoin="round"></path>
+          stroke-linejoin="round"
+        ></path>
       </svg>
       {member.domain}
     </span>
-    {
-      member.tags && member.tags.length > 0 && (
-        <span class="mc-tags">
-          {member.tags.slice(0, 3).map((t) => (
-            <span class="tag">{t}</span>
-          ))}
-        </span>
-      )
-    }
+    {member.tags && member.tags.length > 0 && (
+      <span class="mc-tags">
+        {member.tags.slice(0, 3).map((t) => (
+          <span class="tag">{t}</span>
+        ))}
+      </span>
+    )}
   </div>
   <NewTab icon={false} />
 </a>

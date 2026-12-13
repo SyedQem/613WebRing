@@ -16,13 +16,17 @@ const year = new Date().getFullYear();
     <div class="footer-brand">
       <a class="footer-mark" href="/" aria-label={`${SITE_NAME} — home`}>
         <BcoLogo size={32} />
-        <span class="footer-wordmark"><span class="m">613</span>/WEBRING</span>
+        <span class="footer-wordmark">
+          <span class="m">613</span>/WEBRING
+        </span>
       </a>
       <p class="footer-tag">{SITE_TAGLINE}</p>
       <p class="footer-bco">
-        Presented by <a href={BCO.url} target="_blank" rel="noopener noreferrer"
-          >{BCO.name}<NewTab /></a
-        >
+        Presented by{" "}
+        <a href={BCO.url} target="_blank" rel="noopener noreferrer">
+          {BCO.name}
+          <NewTab />
+        </a>
       </p>
     </div>
 
@@ -32,26 +36,27 @@ const year = new Date().getFullYear();
       <a href="/#ring">The ring</a>
       <a href="/network">Network</a>
       <a href="/join">Join</a>
-      <a href={REPO_URL} target="_blank" rel="noopener noreferrer"
-        >Source on GitHub<NewTab /></a
-      >
+      <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+        Source on GitHub
+        <NewTab />
+      </a>
     </nav>
 
     <nav class="footer-links" aria-label="Community">
       <h2 class="footer-links-title">Community</h2>
-      {
-        SOCIAL_LINKS.map((s) => (
-          <a href={s.href} target="_blank" rel="noopener noreferrer">
-            {s.label}
-            <NewTab />
-          </a>
-        ))
-      }
+      {SOCIAL_LINKS.map((s) => (
+        <a href={s.href} target="_blank" rel="noopener noreferrer">
+          {s.label}
+          <NewTab />
+        </a>
+      ))}
     </nav>
   </div>
 
   <div class="container footer-bottom">
-    <span>© {year} {SITE_NAME}</span>
+    <span>
+      © {year} {SITE_NAME}
+    </span>
     <button class="motion-toggle" id="motion-toggle" type="button" hidden>
       <span class="motion-toggle-icon" aria-hidden="true"></span>
       <span class="motion-toggle-label">Pause animations</span>

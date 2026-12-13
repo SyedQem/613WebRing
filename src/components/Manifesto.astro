@@ -15,17 +15,15 @@ const lines = [
     <div class="manifesto-copy" data-reveal="fade">
       <p class="eyebrow">How the ring works</p>
       <h2 class="manifesto-statement">
-        {
-          lines.map((line) => (
-            <span class="m-line">
-              {line.split(" ").map((word) => (
-                <span class:list={["m-word", word === "613" && "m-word-hl"]}>
-                  {word}{" "}
-                </span>
-              ))}
-            </span>
-          ))
-        }
+        {lines.map((line) => (
+          <span class="m-line">
+            {line.split(" ").map((word) => (
+              <span class:list={["m-word", word === "613" && "m-word-hl"]}>
+                {word}{" "}
+              </span>
+            ))}
+          </span>
+        ))}
       </h2>
     </div>
   </div>

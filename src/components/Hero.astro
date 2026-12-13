@@ -10,15 +10,17 @@ import { BCO } from "../consts";
     <div class="hero-grid">
       <div class="hero-copy">
         <p class="hero-kicker">
-          Presented by <a
-            href={BCO.url}
-            target="_blank"
-            rel="noopener noreferrer">{BCO.name}<NewTab /></a
-          >
+          Presented by{" "}
+          <a href={BCO.url} target="_blank" rel="noopener noreferrer">
+            {BCO.name}
+            <NewTab />
+          </a>
         </p>
 
         <h1 class="hero-title" data-reveal>
-          Ottawa's builders,<br />linked in a ring.
+          Ottawa's builders,
+          <br />
+          linked in a ring.
         </h1>
 
         <p class="hero-lead lead" data-reveal>
@@ -27,8 +29,12 @@ import { BCO } from "../consts";
         </p>
 
         <div class="hero-cta">
-          <a class="btn btn-primary" href="/join">Join the ring</a>
-          <a class="btn" href="#members">Browse members</a>
+          <a class="btn btn-primary" href="/join">
+            Join the ring
+          </a>
+          <a class="btn" href="#members">
+            Browse members
+          </a>
         </div>
 
         <dl class="hero-stats">
@@ -58,7 +64,8 @@ import { BCO } from "../consts";
               r="48"
               fill="none"
               stroke="rgba(255, 255, 255, 0.06)"
-              stroke-width="0.4"></circle>
+              stroke-width="0.4"
+            ></circle>
             <circle
               class="hero-ring-dashed"
               cx="50"
@@ -66,7 +73,8 @@ import { BCO } from "../consts";
               r="48"
               fill="none"
               stroke="rgba(255, 255, 255, 0.24)"
-              stroke-width="0.5"></circle>
+              stroke-width="0.5"
+            ></circle>
             <circle
               class="hero-ring-inner"
               cx="50"
@@ -74,7 +82,8 @@ import { BCO } from "../consts";
               r="41"
               fill="none"
               stroke="rgba(255, 255, 255, 0.1)"
-              stroke-width="0.3"></circle>
+              stroke-width="0.3"
+            ></circle>
           </svg>
           <BcoLogo size={440} class="hero-logo" />
         </div>

@@ -23,7 +23,9 @@ const nodes = shown.map((m, i) => {
 <section id="ring" class="section ring" data-section-glow>
   <div class="container ring-grid">
     <div class="ring-copy">
-      <p class="eyebrow" data-reveal="fade">The ring</p>
+      <p class="eyebrow" data-reveal="fade">
+        The ring
+      </p>
       <h2 class="section-title" data-reveal="fade">
         {memberCount} sites, one continuous loop.
       </h2>
@@ -32,8 +34,12 @@ const nodes = shown.map((m, i) => {
         then jump in anywhere and ride the ring all the way around.
       </p>
       <div class="ring-cta" data-reveal>
-        <a class="btn" href="#members">Browse the directory</a>
-        <a class="btn btn-primary" href="/join">Add your node</a>
+        <a class="btn" href="#members">
+          Browse the directory
+        </a>
+        <a class="btn btn-primary" href="/join">
+          Add your node
+        </a>
       </div>
     </div>
 
@@ -47,25 +53,24 @@ const nodes = shown.map((m, i) => {
             fill="none"
             stroke="var(--border-strong)"
             stroke-width="1.5"
-            aria-hidden="true"></circle>
+            aria-hidden="true"
+          ></circle>
 
-          {
-            nodes.map((n) => (
-              <a
-                href={n.website}
-                class="node"
-                target="_blank"
-                rel="noopener noreferrer"
-                data-name={n.name}
-                data-domain={n.domain}
-                data-role={n.role ?? ""}
-                aria-label={`${n.name} — ${n.domain} (opens in a new tab)`}
-              >
-                <circle class="node-halo" cx={n.x} cy={n.y} r="16" />
-                <circle class="node-dot" cx={n.x} cy={n.y} r="8" />
-              </a>
-            ))
-          }
+          {nodes.map((n) => (
+            <a
+              href={n.website}
+              class="node"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-name={n.name}
+              data-domain={n.domain}
+              data-role={n.role ?? ""}
+              aria-label={`${n.name} — ${n.domain} (opens in a new tab)`}
+            >
+              <circle class="node-halo" cx={n.x} cy={n.y} r="16" />
+              <circle class="node-dot" cx={n.x} cy={n.y} r="8" />
+            </a>
+          ))}
         </svg>
 
         <div class="ringviz-center" aria-hidden="true">

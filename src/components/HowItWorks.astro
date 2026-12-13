@@ -24,7 +24,9 @@ const steps = [
 <section id="how" class="section how">
   <div class="container">
     <header class="how-head">
-      <p class="eyebrow" data-reveal="fade">Getting started</p>
+      <p class="eyebrow" data-reveal="fade">
+        Getting started
+      </p>
       <h2 class="section-title" data-reveal="fade">
         One pull request. Then you're on the ring.
       </h2>
@@ -35,22 +37,23 @@ const steps = [
     </header>
 
     <ol class="how-steps" data-reveal-stagger>
-      {
-        steps.map((s) => (
-          <li class="how-step card">
-            <span class="how-num">{s.n}</span>
-            <h3>{s.title}</h3>
-            <p>{s.body}</p>
-          </li>
-        ))
-      }
+      {steps.map((s) => (
+        <li class="how-step card">
+          <span class="how-num">{s.n}</span>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+        </li>
+      ))}
     </ol>
 
     <div class="how-cta" data-reveal>
-      <a class="btn btn-primary" href="/join">Get the widget &amp; join</a>
-      <a class="btn" href={REPO_URL} target="_blank" rel="noopener noreferrer"
-        >View the source<NewTab /></a
-      >
+      <a class="btn btn-primary" href="/join">
+        Get the widget &amp; join
+      </a>
+      <a class="btn" href={REPO_URL} target="_blank" rel="noopener noreferrer">
+        View the source
+        <NewTab />
+      </a>
     </div>
   </div>
 </section>
