@@ -1,9 +1,18 @@
 ---
-import { SITE_URL } from "../consts";
+import { SITE_URL, WIDGET_V1_INTEGRITY } from "../consts";
 
 const scriptSnippet = `<!-- 613 Webring -->
 <div id="webring-613"></div>
 <script src="${SITE_URL}/widget.js" defer></script>`;
+
+const pinnedSnippet = `<!-- 613 Webring, pinned snapshot -->
+<div id="webring-613"></div>
+<script
+  src="${SITE_URL}/widget/v1.js"
+  integrity="${WIDGET_V1_INTEGRITY}"
+  crossorigin="anonymous"
+  defer
+></script>`;
 
 const largeSnippet = `<!-- 613 Webring, larger targets -->
 <div id="webring-613"></div>
@@ -54,6 +63,12 @@ const htmlSnippet = `<!-- 613 Webring (no-JS version) -->
       example <code>data-label="Ada Lovelace"</code>).
     </p>
     <pre class="embed-code"><code>{largeSnippet}</code></pre>
+    <p class="embed-note">
+      <code>/widget.js</code> can change. Pin this snapshot instead.
+      <code>data-size</code>, <code>data-theme</code>, <code>data-label</code>,
+      and <code>data-target</code> work on v1 too.
+    </p>
+    <pre class="embed-code"><code>{pinnedSnippet}</code></pre>
   </div>
 
   <div class="embed-block">

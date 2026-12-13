@@ -31,6 +31,8 @@ jobs:
       # member entry (missing field, bad URL, broken JSON) fails the PR here
       # with a clear, pointed error message.
       - run: npm run build
+      - name: Check widget v1 integrity
+        run: node scripts/check-widget-sri.mjs
 
   format:
     name: Format check
