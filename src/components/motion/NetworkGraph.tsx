@@ -460,7 +460,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
         svg.style.touchAction = "";
       }
     };
-    root.addEventListener("touchstart", onTouchStart);
+    root.addEventListener("touchstart", onTouchStart, { passive: true });
     root.addEventListener("touchmove", onTouchMove, { passive: false });
     root.addEventListener("touchend", onTouchEnd);
     root.addEventListener("touchcancel", onTouchEnd);
