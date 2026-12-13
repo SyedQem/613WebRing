@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { EdgeType, NetworkEdge, NetworkNode } from "../../lib/members";
+import { motionOn, onMotionChange } from "../../lib/motion-pref";
 
 const PALETTE = [
   "#1c1c1c",
@@ -98,7 +99,10 @@ export default function NetworkGraph({ nodes, edges }: Props) {
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const draggingRef = useRef<string | null>(null);
   const simRef = useRef<SimNode[]>([]);
+  const byIdRef = useRef(new Map<string, SimNode>());
   const rafRef = useRef<number>(0);
+  const runningRef = useRef(false);
+  const tickRef = useRef<() => void>(() => {});
 
   const degreeMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -186,6 +190,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
       };
     });
     simRef.current = initial;
+    byIdRef.current = new Map(initial.map((n) => [n.id, n]));
     setSimNodes(initial);
   }, [nodes, edges, size.w, size.h, degreeMap]);
 
@@ -193,9 +198,11 @@ export default function NetworkGraph({ nodes, edges }: Props) {
     const cx = size.w / 2;
     const cy = size.h / 2;
 
-    const tick = () => {
+    let alive = true;
+    const step = () => {
       const sim = simRef.current;
       const dragId = draggingRef.current;
+      let fastest = 0;
 
       for (let i = 0; i < sim.length; i++) {
         for (let j = i + 1; j < sim.length; j++) {
@@ -203,8 +210,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
           const b = sim[j];
           let dx = b.x - a.x;
           let dy = b.y - a.y;
-          let dist = Math.hypot(dx, dy) || 1;
-          const minDist = nodeRadius(a.degree) + nodeRadius(b.degree) + 24;
+          const dist = Math.hypot(dx, dy) || 1;
           const force = 4200 / (dist * dist);
           dx = (dx / dist) * force;
           dy = (dy / dist) * force;
@@ -219,13 +225,15 @@ export default function NetworkGraph({ nodes, edges }: Props) {
         }
       }
 
+      const byId = new Map(sim.map((n) => [n.id, n]));
+      byIdRef.current = byId;
       for (const edge of edges) {
-        const a = sim.find((n) => n.id === edge.source);
-        const b = sim.find((n) => n.id === edge.target);
+        const a = byId.get(edge.source);
+        const b = byId.get(edge.target);
         if (!a || !b) continue;
         let dx = b.x - a.x;
         let dy = b.y - a.y;
-        let dist = Math.hypot(dx, dy) || 1;
+        const dist = Math.hypot(dx, dy) || 1;
         const ideal = 120 + nodeRadius(a.degree) + nodeRadius(b.degree);
         const force = (dist - ideal) * 0.04;
         dx = (dx / dist) * force;
@@ -250,14 +258,59 @@ export default function NetworkGraph({ nodes, edges }: Props) {
         n.y += n.vy;
         n.x = Math.max(40, Math.min(size.w - 40, n.x));
         n.y = Math.max(40, Math.min(size.h - 40, n.y));
+        fastest = Math.max(fastest, Math.hypot(n.vx, n.vy));
       }
-
-      setSimNodes([...sim]);
-      rafRef.current = requestAnimationFrame(tick);
+      return fastest;
     };
 
-    rafRef.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafRef.current);
+    const settle = () => {
+      for (let i = 0; i < 800 && step() > 0.2; i++);
+      setSimNodes([...simRef.current]);
+    };
+
+    const tick = () => {
+      if (!alive || !motionOn()) {
+        runningRef.current = false;
+        return;
+      }
+      const fastest = step();
+      setSimNodes([...simRef.current]);
+      // Keep stepping while a node is being dragged, even if the rest of the
+      // graph has gone quiet, so neighbours follow the pointer.
+      if (fastest < 0.2 && !draggingRef.current) {
+        runningRef.current = false;
+        return;
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    tickRef.current = tick;
+
+    const start = () => {
+      if (runningRef.current) return;
+      cancelAnimationFrame(rafRef.current);
+      if (motionOn()) {
+        runningRef.current = true;
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        runningRef.current = false;
+        settle();
+      }
+    };
+    start();
+    const offMotion = onMotionChange((on) => {
+      if (on) start();
+      else {
+        runningRef.current = false;
+        cancelAnimationFrame(rafRef.current);
+        settle();
+      }
+    });
+    return () => {
+      alive = false;
+      runningRef.current = false;
+      offMotion();
+      cancelAnimationFrame(rafRef.current);
+    };
   }, [edges, size.w, size.h]);
 
   const getPointerPos = useCallback(
@@ -275,10 +328,17 @@ export default function NetworkGraph({ nodes, edges }: Props) {
     [size.w, size.h],
   );
 
+  const wakeLayout = () => {
+    if (!motionOn() || runningRef.current) return;
+    runningRef.current = true;
+    rafRef.current = requestAnimationFrame(() => tickRef.current());
+  };
+
   const onPointerDown = (id: string, e: React.PointerEvent) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     draggingRef.current = id;
     setFocusedId(id);
+    wakeLayout();
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
@@ -286,7 +346,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
     if (!id) return;
     const { x, y } = getPointerPos(e.clientX, e.clientY);
     const sim = simRef.current;
-    const node = sim.find((n) => n.id === id);
+    const node = byIdRef.current.get(id);
     if (node) {
       node.x = x;
       node.y = y;
@@ -298,6 +358,7 @@ export default function NetworkGraph({ nodes, edges }: Props) {
 
   const onPointerUp = () => {
     draggingRef.current = null;
+    wakeLayout();
   };
 
   const openWebsite = (node: SimNode) => {
@@ -315,6 +376,8 @@ export default function NetworkGraph({ nodes, edges }: Props) {
         aria-label={`Ottawa builder network: ${summary}`}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onLostPointerCapture={onPointerUp}
         onPointerLeave={onPointerUp}
       >
         <defs>
@@ -375,6 +438,8 @@ export default function NetworkGraph({ nodes, edges }: Props) {
               className={`ng-node${active ? " ng-node-active" : ""}`}
               transform={`translate(${n.x}, ${n.y})`}
               onPointerDown={(e) => onPointerDown(n.id, e)}
+              onPointerCancel={onPointerUp}
+              onLostPointerCapture={onPointerUp}
               onMouseEnter={() => setHoveredId(n.id)}
               onMouseLeave={() => setHoveredId(null)}
               onFocus={() => setFocusedId(n.id)}
