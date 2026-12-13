@@ -691,34 +691,37 @@ export default function NetworkGraph({ nodes, edges }: Props) {
           const r = nodeRadius(n.degree);
           const active = n.id === activeId;
           return (
-            <a
-              key={n.id}
-              href={n.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              draggable={false}
-              className={`ng-node${active ? " ng-node-active" : ""}`}
-              transform={`translate(${n.x}, ${n.y})`}
-              onPointerDown={(e) => onPointerDown(n.id, e)}
-              onPointerCancel={endDrag}
-              onLostPointerCapture={endDrag}
-              onMouseEnter={() => setHoveredId(n.id)}
-              onMouseLeave={() => setHoveredId(null)}
-              onFocus={() => setFocusedId(n.id)}
-              onBlur={() => setFocusedId(null)}
-              onClick={(e) => onNodeClick(n.id, e)}
-              onDragStart={(e) => e.preventDefault()}
-              onKeyDown={(e) => onNodeKeyDown(n.id, e)}
-              aria-label={nodeLabels.get(n.id)}
-            >
-              {/* Invisible, but keeps every node a 44px target. */}
-              <circle className="ng-hit" r={Math.max(r + 6, MIN_HIT_RADIUS)} />
-              <circle className="ng-halo" r={r + 6} />
-              <circle className="ng-dot" r={r} fill={swatchFor(n.name)} />
-              <text className="ng-label" y={1} aria-hidden="true">
-                {monogram(n.name) || "·"}
-              </text>
-            </a>
+            <g key={n.id} transform={`translate(${n.x}, ${n.y})`}>
+              <a
+                href={n.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                draggable={false}
+                className={`ng-node${active ? " ng-node-active" : ""}`}
+                onPointerDown={(e) => onPointerDown(n.id, e)}
+                onPointerCancel={endDrag}
+                onLostPointerCapture={endDrag}
+                onMouseEnter={() => setHoveredId(n.id)}
+                onMouseLeave={() => setHoveredId(null)}
+                onFocus={() => setFocusedId(n.id)}
+                onBlur={() => setFocusedId(null)}
+                onClick={(e) => onNodeClick(n.id, e)}
+                onDragStart={(e) => e.preventDefault()}
+                onKeyDown={(e) => onNodeKeyDown(n.id, e)}
+                aria-label={nodeLabels.get(n.id)}
+              >
+                {/* Invisible, but keeps every node a 44px target. */}
+                <circle
+                  className="ng-hit"
+                  r={Math.max(r + 6, MIN_HIT_RADIUS)}
+                />
+                <circle className="ng-halo" r={r + 6} />
+                <circle className="ng-dot" r={r} fill={swatchFor(n.name)} />
+                <text className="ng-label" y={1} aria-hidden="true">
+                  {monogram(n.name) || "·"}
+                </text>
+              </a>
+            </g>
           );
         })}
       </svg>
