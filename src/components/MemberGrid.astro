@@ -28,30 +28,32 @@ const searchList = members.map((m) => ({
     </header>
 
     <div class="md-controls" data-reveal>
-      <label class="search" for="member-search">
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"
-          ></circle>
-          <path
-            d="m20 20-3.2-3.2"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"></path>
-        </svg>
-        <input
-          id="member-search"
-          type="search"
-          placeholder="Search builders, stacks, the 613…"
-          autocomplete="off"
-          aria-label="Search members"
-        />
-      </label>
+      <div role="search">
+        <label class="search" for="member-search">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"
+            ></circle>
+            <path
+              d="m20 20-3.2-3.2"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"></path>
+          </svg>
+          <input
+            id="member-search"
+            type="search"
+            placeholder="Search builders, stacks, the 613…"
+            autocomplete="off"
+            aria-label="Search members"
+          />
+        </label>
+      </div>
 
       {
         allTags.length > 0 && (
@@ -79,7 +81,7 @@ const searchList = members.map((m) => ({
       }
     </div>
 
-    <p class="md-count" id="member-count" aria-live="polite">
+    <p class="md-count" id="member-count" role="status">
       Showing all {memberCount} sites
     </p>
 
@@ -190,8 +192,6 @@ const searchList = members.map((m) => ({
 </style>
 
 <script>
-  import Fuse from "fuse.js";
-
   type Entry = {
     id: string;
     name: string;
@@ -218,26 +218,68 @@ const searchList = members.map((m) => ({
       document.querySelectorAll<HTMLButtonElement>(".chip"),
     );
 
-    const fuse = new Fuse(entries, {
-      keys: [
-        { name: "name", weight: 3 },
-        { name: "role", weight: 2 },
-        { name: "tags", weight: 2 },
-        { name: "domain", weight: 1 },
-        { name: "blurb", weight: 1 },
-      ],
-      threshold: 0.38,
-      ignoreLocation: true,
-    });
+    let fusePromise: Promise<import("fuse.js").default<Entry>> | null = null;
+    let fuseFailures = 0;
+    const getFuse = () => {
+      if (fuseFailures >= 2) {
+        return Promise.reject(new Error("search index unavailable"));
+      }
+      if (!fusePromise) {
+        fusePromise = import("fuse.js")
+          .then(({ default: Fuse }) => {
+            return new Fuse(entries, {
+              keys: [
+                { name: "name", weight: 3 },
+                { name: "role", weight: 2 },
+                { name: "tags", weight: 2 },
+                { name: "domain", weight: 1 },
+                { name: "blurb", weight: 1 },
+              ],
+              threshold: 0.38,
+              ignoreLocation: true,
+            });
+          })
+          .catch((err) => {
+            fusePromise = null;
+            fuseFailures += 1;
+            throw err;
+          });
+      }
+      return fusePromise;
+    };
+
+    const searchText = entries.map((entry) => ({
+      id: entry.id,
+      hay: [entry.name, entry.role, entry.domain, entry.blurb, ...entry.tags]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase(),
+    }));
+    const substringMatches = (q: string) => {
+      const needle = q.toLowerCase();
+      const ids = new Set<string>();
+      for (const entry of searchText) {
+        if (entry.hay.includes(needle)) ids.add(entry.id);
+      }
+      return ids;
+    };
 
     let query = "";
     let activeTag = "";
+    let generation = 0;
 
-    const apply = () => {
-      const matchIds =
-        query.trim().length > 0
-          ? new Set(fuse.search(query).map((r) => r.item.id))
-          : null;
+    const apply = async () => {
+      const gen = ++generation;
+      const q = query.trim();
+      let matchIds: Set<string> | null = null;
+      if (q.length > 0) {
+        try {
+          matchIds = new Set((await getFuse()).search(q).map((r) => r.item.id));
+        } catch {
+          matchIds = substringMatches(q);
+        }
+      }
+      if (gen !== generation) return;
 
       let visible = 0;
       for (const card of cards) {
@@ -257,9 +299,14 @@ const searchList = members.map((m) => ({
           : `Showing ${visible} of ${total} sites`;
     };
 
+    const prefetch = () => {
+      void getFuse().catch(() => {});
+    };
+    input.addEventListener("focus", prefetch);
+    input.addEventListener("pointerenter", prefetch);
     input.addEventListener("input", () => {
       query = input.value;
-      apply();
+      void apply();
     });
 
     for (const chip of chips) {
@@ -270,7 +317,7 @@ const searchList = members.map((m) => ({
           c.classList.toggle("is-active", on);
           c.setAttribute("aria-pressed", String(on));
         }
-        apply();
+        void apply();
       });
     }
   }

@@ -1,5 +1,6 @@
 ---
 import BcoLogo from "./BcoLogo.astro";
+import NewTab from "./NewTab.astro";
 import {
   SITE_NAME,
   SITE_TAGLINE,
@@ -20,27 +21,29 @@ const year = new Date().getFullYear();
       <p class="footer-tag">{SITE_TAGLINE}</p>
       <p class="footer-bco">
         Presented by <a href={BCO.url} target="_blank" rel="noopener noreferrer"
-          >{BCO.name}</a
+          >{BCO.name}<NewTab /></a
         >
       </p>
     </div>
 
     <nav class="footer-links" aria-label="Footer">
-      <span class="footer-links-title">Explore</span>
+      <h2 class="footer-links-title">Explore</h2>
       <a href="/#members">Members</a>
       <a href="/#ring">The ring</a>
+      <a href="/network">Network</a>
       <a href="/join">Join</a>
       <a href={REPO_URL} target="_blank" rel="noopener noreferrer"
-        >Source on GitHub</a
+        >Source on GitHub<NewTab /></a
       >
     </nav>
 
     <nav class="footer-links" aria-label="Community">
-      <span class="footer-links-title">Community</span>
+      <h2 class="footer-links-title">Community</h2>
       {
         SOCIAL_LINKS.map((s) => (
           <a href={s.href} target="_blank" rel="noopener noreferrer">
             {s.label}
+            <NewTab />
           </a>
         ))
       }
@@ -115,11 +118,14 @@ const year = new Date().getFullYear();
     gap: 0.5rem;
   }
   .footer-links-title {
+    margin: 0 0 0.2rem;
+    font-family: inherit;
     font-size: 0.75rem;
-    text-transform: uppercase;
+    font-weight: 600;
+    line-height: 1.2;
     letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--text-subtle);
-    margin-bottom: 0.2rem;
   }
   .footer-links a {
     color: var(--text-muted);

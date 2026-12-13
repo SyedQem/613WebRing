@@ -25,9 +25,12 @@
   --surface-2: #161616;
   --surface-3: #1c1c1c;
 
+  /* --text-subtle clears WCAG AA (4.5:1) on --bg and --surface.
+     #8a8a8a is 5.8:1 on #080808 and 5.5:1 on #111111, and it stays
+     darker than --text-muted so the hierarchy holds. */
   --text: #f0f0f0;
   --text-muted: #9a9a9a;
-  --text-subtle: #666666;
+  --text-subtle: #8a8a8a;
 
   --border: rgba(255, 255, 255, 0.07);
   --border-strong: rgba(255, 255, 255, 0.14);
@@ -59,11 +62,15 @@
   --radius-lg: 18px;
   --space: clamp(1rem, 2.5vw, 1.6rem);
 
+  /* --font-inter / --font-space-grotesk / --font-jetbrains-mono are the
+     self-hosted families (with metric-matched fallbacks) emitted by the
+     <Font /> components in BaseLayout; see `fonts` in astro.config.mjs. */
   --font-sans:
-    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    sans-serif;
-  --font-display: "Space Grotesk", "Inter", var(--font-sans);
-  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-sans);
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, "Cascadia Code", monospace;
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   color-scheme: dark;
@@ -81,6 +88,12 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 5.5rem;
+  /* Canvas colour, under the fixed ASCII field and ambient layers. Those
+     layers are body children with a negative z-index, so they paint above
+     this background and below in-flow content. An opaque body background
+     would cover them. Firefox in light mode otherwise leaves the canvas
+     white (issue #20). color-scheme: dark is set on :root above. */
+  background-color: var(--bg);
 }
 html:not(.motion) {
   scroll-behavior: smooth;
@@ -105,7 +118,9 @@ body {
   font-size: 1rem;
   line-height: 1.65;
   color: var(--text);
-  background-color: var(--bg);
+  /* Keep transparent. The page colour lives on html. A solid body
+     background paints above the negative z-index backdrop layers. */
+  background-color: transparent;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -127,6 +142,15 @@ a {
 a:hover {
   text-decoration: underline;
 }
+/* Links inside running text can't rely on colour alone (WCAG 1.4.1). */
+:where(p, li, dd) > a:not(.btn) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+:where(p, li, dd) > a:not(.btn):hover {
+  text-decoration-thickness: 2px;
+}
 
 h1,
 h2,
@@ -143,6 +167,11 @@ h4 {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 4px;
+}
+/* Skip-to-content and other programmatic jumps focus a large region
+   (main, and any hash target). Don't draw a box around the whole region. */
+[tabindex="-1"]:focus {
+  outline: none;
 }
 
 ::selection {
@@ -283,15 +312,64 @@ h4 {
 }
 
 /* ---- SCROLL-REVEAL ------------------------------------------------------ */
-html.motion [data-reveal],
-html.motion [data-reveal-stagger] > * {
-  opacity: 0;
-  transform: translateY(26px);
-  filter: blur(6px);
-  will-change: opacity, transform, filter;
+/* View timelines hide the element until it enters. Browsers without that
+   feature, and reduced motion, leave the content visible. */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
 }
-html.motion [data-reveal="fade"] {
-  transform: none;
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  html.motion [data-reveal] {
+    animation: reveal-rise linear both;
+    animation-timeline: view();
+    /* A fixed distance into entry, not a fraction of the element's own
+       height, so a tall section is readable as soon as it arrives. */
+    animation-range: entry 0% entry 20vh;
+  }
+  html.motion [data-reveal="fade"] {
+    animation-name: reveal-fade;
+  }
+  html.motion [data-reveal-stagger] > * {
+    animation: reveal-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 20vh;
+  }
+  html.motion [data-reveal-stagger] > *:nth-child(2) {
+    animation-range: entry 2vh entry 20vh;
+  }
+  html.motion [data-reveal-stagger] > *:nth-child(3) {
+    animation-range: entry 4vh entry 20vh;
+  }
+  html.motion [data-reveal-stagger] > *:nth-child(4) {
+    animation-range: entry 6vh entry 20vh;
+  }
+  html.motion [data-reveal-stagger] > *:nth-child(n + 5) {
+    animation-range: entry 8vh entry 20vh;
+  }
+  /* The hero is on screen at load. Its call to action and stats do not wait.
+     These selectors must beat `html.motion [data-reveal]` (0, 2, 1). */
+  html.motion .hero [data-reveal],
+  html.motion .hero [data-reveal-stagger] > * {
+    animation: none;
+  }
 }
 
 /* ---- ASCII CANVAS LAYERS ------------------------------------------------ */
@@ -420,14 +498,18 @@ html.booting #boot-cover {
   color: var(--text-subtle);
 }
 
-/* ---- MANIFESTO SCENE ---------------------------------------------------- */
+/* ---- MANIFESTO ---------------------------------------------------------- */
 .manifesto {
   position: relative;
+  padding-block: clamp(4.5rem, 12vw, 8rem);
 }
-.manifesto-sticky {
-  display: flex;
-  align-items: center;
-  width: 100%;
+.manifesto-mark {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(4.5rem, 12vw, 8rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
 }
 .manifesto-grid {
   display: grid;
@@ -439,11 +521,6 @@ html.booting #boot-cover {
 .manifesto-visual {
   display: grid;
   place-items: center;
-}
-.manifesto-ring {
-  width: 100%;
-  max-width: 360px;
-  aspect-ratio: 1;
 }
 .manifesto-copy {
   max-width: 32ch;
@@ -473,20 +550,7 @@ html.booting #boot-cover {
   background-clip: text;
   color: transparent;
 }
-@media (min-width: 901px) {
-  .manifesto {
-    height: 220vh;
-  }
-  .manifesto-sticky {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-  }
-}
 @media (max-width: 900px) {
-  .manifesto-sticky {
-    padding-block: clamp(4rem, 12vw, 7rem);
-  }
   .manifesto-grid {
     grid-template-columns: 1fr;
   }
@@ -501,6 +565,13 @@ html.booting #boot-cover {
 }
 
 /* ---- ACCESSIBILITY ------------------------------------------------------ */
+.new-tab-icon {
+  display: inline-block;
+  margin-inline-start: 0.28em;
+  vertical-align: 0.05em;
+  opacity: 0.8;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

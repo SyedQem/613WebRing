@@ -1,5 +1,6 @@
 ---
 import type { RingMember } from "../lib/members";
+import NewTab from "./NewTab.astro";
 
 interface Props {
   member: RingMember;
@@ -95,6 +96,7 @@ const initials = member.name
       )
     }
   </div>
+  <NewTab icon={false} />
 </a>
 
 <style>

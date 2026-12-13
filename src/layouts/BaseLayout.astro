@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import { Font, getImage } from "astro:assets";
+import logo from "../assets/bco-logo.png";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import AmbientBackdrop from "../components/AmbientBackdrop.astro";
@@ -26,6 +28,12 @@ const {
   bare = false,
 } = Astro.props;
 
+const favicon = await getImage({
+  src: logo,
+  width: 96,
+  format: "png",
+});
+
 const pageTitle = title
   ? `${title} · ${SITE_NAME}`
   : `${SITE_NAME} · Ottawa's builders, ringed`;
@@ -45,6 +53,9 @@ const ogImage = new URL(image, SITE_URL).href;
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#080808" />
+    <!-- Tell the browser this site is dark before CSS loads, so Firefox does
+         not paint a light canvas behind the page (issue #20). -->
+    <meta name="color-scheme" content="dark only" />
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
@@ -59,15 +70,20 @@ const ogImage = new URL(image, SITE_URL).href;
     <meta name="twitter:image" content={ogImage} />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="/bco-logo.png" />
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-      rel="stylesheet"
+      rel="icon"
+      type="image/png"
+      href={favicon.src}
+      sizes={`${favicon.attributes.width}x${favicon.attributes.height}`}
     />
+
+    <!-- Fonts: self-hosted (see `fonts` in astro.config.mjs). All three are
+         preloaded. JetBrains Mono paints the boot canvas and the ring.
+         Space Grotesk stays preloaded too: throttled mobile LCP is the logo
+         image, and leaving the heading face out did not make it arrive sooner. -->
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-space-grotesk" preload />
+    <Font cssVariable="--font-jetbrains-mono" preload />
 
     <script is:inline>
       (function () {
@@ -78,10 +94,10 @@ const ogImage = new URL(image, SITE_URL).href;
             !window.matchMedia("(prefers-reduced-motion: reduce)").matches
           ) {
             root.classList.add("motion");
-            // Failsafe: `.motion` arms the hidden pre-reveal states, but the
-            // reveals live in a module script. If that module never boots
-            // (failed fetch, unsupported browser), strip the class so content
-            // renders visible instead of staying trapped at opacity 0.
+            // Failsafe: `.motion` turns on the CSS view-timeline reveals and
+            // is the signal that Lenis may boot. If that module never loads,
+            // strip the class so the page is not left in a half-started
+            // motion state. The reveals do not hide content on their own.
             setTimeout(function () {
               if (!root.hasAttribute("data-motion-ready")) {
                 root.classList.remove("motion");
@@ -113,7 +129,7 @@ const ogImage = new URL(image, SITE_URL).href;
             Skip to content
           </a>
           <Nav />
-          <main id="main">
+          <main id="main" tabindex="-1">
             <slot />
           </main>
           <Footer />

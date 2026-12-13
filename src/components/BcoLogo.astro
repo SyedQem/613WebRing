@@ -1,7 +1,12 @@
 ---
 /**
- * Builders Collective Ottawa mark — the official chrome asterisk from /public.
+ * Builders Collective Ottawa mark. Optimized through astro:assets.
+ * public/bco-logo.png stays, because the widget and the ASCII mask
+ * request that URL from other sites and from the client.
  */
+import { Image } from "astro:assets";
+import logo from "../assets/bco-logo.png";
+
 interface Props {
   size?: number;
   class?: string;
@@ -12,16 +17,26 @@ const {
   class: className,
   alt = "Builders Collective Ottawa",
 } = Astro.props;
+
+/**
+ * The source is 612px wide. The 2x candidate is capped at that width, so a
+ * 440px hero still gets a sharper file on a retina screen.
+ * public/bco-logo.png must stay byte-for-byte the same. CI compares them.
+ */
+const width = Math.min(size, logo.width);
+const retina = Math.min(width * 2, logo.width);
+const widths = retina > width ? [width, retina] : [width];
 ---
 
-<img
+<Image
   class:list={["bco-logo", className]}
-  src="/bco-logo.png"
+  src={logo}
   alt={alt}
-  width={size}
-  height={size}
-  decoding="async"
+  width={width}
+  widths={widths}
+  sizes={`${width}px`}
   loading="eager"
+  decoding="async"
 />
 
 <style>

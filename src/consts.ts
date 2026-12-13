@@ -10,6 +10,12 @@
 // The production origin (no trailing slash).
 export const SITE_URL = "https://www.613webring.ca";
 
+/**
+ * Paths that are not for search. robots.txt disallows them and the sitemap
+ * filter drops them. Match the pathname with no trailing slash.
+ */
+export const EXCLUDED_PATHS = ["/nav"];
+
 export const SITE_NAME = "613 Webring";
 export const SITE_TAGLINE =
   "The personal sites of Ottawa's builders, linked in a ring.";

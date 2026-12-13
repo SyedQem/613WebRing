@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import EmbedSnippet from "../components/EmbedSnippet.astro";
+import NewTab from "../components/NewTab.astro";
 import { REPO_URL, REPO_EDIT_MEMBERS_URL, REPO_NEW_PR_URL } from "../consts";
 
 const entryExample = `{
@@ -119,7 +120,7 @@ const faqs = [
           target="_blank"
           rel="noopener noreferrer"
         >
-          Edit members.json on GitHub
+          Edit members.json on GitHub<NewTab />
         </a>
       </div>
     </section>
@@ -155,7 +156,7 @@ const faqs = [
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open a pull request
+            Open a pull request<NewTab />
           </a>
           <a
             class="btn"
@@ -163,7 +164,7 @@ const faqs = [
             target="_blank"
             rel="noopener noreferrer"
           >
-            Read CONTRIBUTING.md
+            Read CONTRIBUTING.md<NewTab />
           </a>
         </div>
       </div>

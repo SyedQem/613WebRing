@@ -140,6 +140,28 @@ npm install
 npm run dev   # http://localhost:4321
 ```
 
+## Changes that need a review
+
+[CODEOWNERS](./.github/CODEOWNERS) names @SyedQem on a few paths. The same
+owner is listed on `CODEOWNERS` itself, so those rules cannot be removed
+without that review.
+
+`public/widget.js` (and anything under `public/widget/`) is loaded as
+JavaScript on every member site. Keep a widget change in its own small pull
+request, and do not fold it into an unrelated edit.
+
+`vercel.json`, `src/pages/nav.astro`, and `src/lib/members.ts` control
+redirects and the ring navigator, which is where a visitor lands after they
+leave a member site. `src/components/EmbedSnippet.astro` is the snippet
+members copy onto their sites. The same review covers `src/consts.ts`,
+`src/lib/safe-json.ts`, `astro.config.mjs`, `src/layouts/BaseLayout.astro`,
+`package.json`, `package-lock.json`, and everything under `.github/`
+(workflows, Dependabot, and this review list).
+
+`src/data/members.json` is intentionally not on that list. Adding yourself
+there is the normal pull request, and `src/lib/members.ts` checks the file
+when the site builds.
+
 ## Leaving the ring
 
 Open a pull request removing your entry from `members.json`, or message a
