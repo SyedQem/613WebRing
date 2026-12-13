@@ -65,12 +65,22 @@
   /* --font-inter / --font-space-grotesk / --font-jetbrains-mono are the
      self-hosted families (with metric-matched fallbacks) emitted by the
      <Font /> components in BaseLayout; see `fonts` in astro.config.mjs. */
-  --font-sans:
-    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    Roboto, sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-sans);
-  --font-mono:
-    var(--font-jetbrains-mono), ui-monospace, "Cascadia Code", monospace;
+  --font-sans: var(
+    --font-inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
+  --font-display: var(--font-space-grotesk, var(--font-sans));
+  --font-mono: var(
+    --font-jetbrains-mono,
+    ui-monospace,
+    "Cascadia Code",
+    monospace
+  );
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   color-scheme: dark;
