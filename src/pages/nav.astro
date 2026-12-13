@@ -27,7 +27,11 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
       }
     }, 2500);
   </script>
-  <script slot="head">
+  <!--
+    Not in the head slot. Astro leaves a slotted script as raw source, so this
+    import never became a module and the hop threw. A normal script is bundled.
+  -->
+  <script>
     import { resolveHop } from "../lib/ring";
 
     const root = document.documentElement;
