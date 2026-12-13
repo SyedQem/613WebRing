@@ -7,7 +7,8 @@
  * instead of silently shipping a broken card.
  */
 import { z } from "zod";
-import rawMembers from "../data/members.json";
+import rawMembers from "../data/members.json" with { type: "json" };
+import { duplicateMemberErrors, ringKey } from "./ring.ts";
 
 /**
  * Free-text member fields. `<` and `>` are rejected so a value can't carry
@@ -17,7 +18,7 @@ function plainText(max: number, min?: number) {
   const schema = z.string().trim().max(max);
   const bounded = min ? schema.min(min) : schema;
   return bounded.refine((value) => !/[<>]/.test(value), {
-    message: "cannot contain < or >",
+    error: "cannot contain < or >",
   });
 }
 
@@ -60,19 +61,18 @@ type LinkIssue = {
   path?: PropertyKey[];
 };
 
+/** Generic union misses. A real failure has its own code (format, value, custom). */
+const GENERIC_LINK_CODES = new Set(["invalid_type", "invalid_union"]);
+
 function isSpecificLinkIssue(item: LinkIssue): boolean {
-  return (
-    !!item.message &&
-    item.code !== "invalid_type" &&
-    !item.message.startsWith("Invalid input")
-  );
+  return !!item.message && !!item.code && !GENERIC_LINK_CODES.has(item.code);
 }
 
 /**
  * Union failures in Zod 4 otherwise surface as "Invalid input".
- * The string branch is listed first. When it failed for a real reason
- * (a bad scheme, or `<` / a control character) rather than "expected
- * string", use that message. Otherwise prefer a nested field error.
+ * The string branch is listed first. When its code is a real failure
+ * (format, value, or custom) rather than invalid_type, use that message.
+ * Otherwise prefer a nested field error.
  */
 function linkUnionMessage(issue: { errors?: LinkIssue[][] }): string {
   const groups = issue.errors ?? [];
@@ -134,8 +134,8 @@ export type RingMember = Member & {
   id: string;
   /** Hostname of the website, for compact display (e.g. "ada.dev"). */
   domain: string;
-  /** Normalised origin (protocol + host), used by the webring navigation. */
-  origin: string;
+  /** Ring key (lowercase host, no www, no scheme), used to match hops. */
+  key: string;
   /** Position in the ring (0-based) and the human-friendly 1-based index. */
   index: number;
 };
@@ -149,17 +149,31 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-function hostOf(url: string): { domain: string; origin: string } {
-  try {
-    const u = new URL(url);
-    return { domain: u.host.replace(/^www\./, ""), origin: u.origin };
-  } catch {
-    return { domain: url, origin: url };
-  }
+function memberId(name: string, index: number): string {
+  return slugify(name) || `member-${index + 1}`;
 }
 
+function hostOf(url: string): { domain: string; key: string } {
+  const key = ringKey(url);
+  if (!key) return { domain: url, key: url };
+  return { domain: key, key };
+}
+
+const memberListSchema = z.array(memberSchema).superRefine((list, ctx) => {
+  const errors = duplicateMemberErrors(
+    list.map((member, index) => ({
+      name: member.name,
+      id: memberId(member.name, index),
+      key: ringKey(member.website),
+    })),
+  );
+  for (const message of errors) {
+    ctx.addIssue({ code: "custom", message });
+  }
+});
+
 function validate(): Member[] {
-  const result = z.array(memberSchema).safeParse(rawMembers);
+  const result = memberListSchema.safeParse(rawMembers);
   if (!result.success) {
     const issues = result.error.issues
       .map((i) => {
@@ -182,12 +196,12 @@ const validated = validate();
 
 /** All members, in ring order, enriched with derived fields. */
 export const members: RingMember[] = validated.map((m, index) => {
-  const { domain, origin } = hostOf(m.website);
+  const { domain, key } = hostOf(m.website);
   return {
     ...m,
-    id: slugify(m.name) || `member-${index + 1}`,
+    id: memberId(m.name, index),
     domain,
-    origin,
+    key,
     index,
   };
 });
@@ -219,7 +233,7 @@ function resolveLinks(): {
   memberEdges: MemberEdge[];
   networkGraph: { nodes: NetworkNode[]; edges: NetworkEdge[] };
 } {
-  const byOrigin = new Map(members.map((m) => [m.origin, m]));
+  const byKey = new Map(members.map((m) => [m.key, m]));
   const edges: MemberEdge[] = [];
   const errors: string[] = [];
 
@@ -234,17 +248,17 @@ function resolveLinks(): {
           ? { url: raw, type: "connection" }
           : { url: raw.url, type: raw.type ?? "connection" };
 
-      const { origin } = hostOf(url);
+      const { key } = hostOf(url);
 
-      if (seen.has(origin)) continue;
-      seen.add(origin);
+      if (seen.has(key)) continue;
+      seen.add(key);
 
-      if (origin === member.origin) {
+      if (key === member.key) {
         errors.push(`  • ${member.name}: cannot link to yourself (${url})`);
         continue;
       }
 
-      const target = byOrigin.get(origin);
+      const target = byKey.get(key);
       if (!target) {
         errors.push(`  • ${member.name}: link target not in the ring (${url})`);
         continue;

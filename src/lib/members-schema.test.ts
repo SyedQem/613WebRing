@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { memberSchema } from "./members.ts";
+
+const base = { name: "Ada Lovelace", website: "https://ada.dev" };
+
+function messages(value: unknown): string[] {
+  const result = memberSchema.safeParse(value);
+  assert.equal(result.success, false);
+  if (result.success) return [];
+  return result.error.issues.map((issue) => issue.message);
+}
+
+describe("member schema", () => {
+  it("reports one error for a website that is not a URL", () => {
+    const found = messages({ ...base, website: "not a url" });
+    assert.equal(found.length, 1);
+    assert.match(found[0], /http:\/\/ or https:\/\//);
+    assert.equal(found.includes("Invalid input"), false);
+  });
+
+  it("rejects a scheme without slashes", () => {
+    const found = messages({ ...base, website: "https:example.com" });
+    assert.equal(found.length, 1);
+    assert.match(found[0], /http:\/\/ or https:\/\//);
+  });
+
+  it("names the character error when a link contains <", () => {
+    const found = messages({
+      ...base,
+      links: ["https://example.com/<x>"],
+    });
+    assert.equal(found.length, 1);
+    assert.match(found[0], /cannot contain/);
+    assert.equal(found[0].includes("Invalid input"), false);
+  });
+
+  it("names the allowed link types instead of a generic union error", () => {
+    const found = messages({
+      ...base,
+      links: [{ url: "https://example.com", type: "enemy" }],
+    });
+    assert.equal(found.length, 1);
+    assert.match(found[0], /referred/);
+    assert.equal(found[0].includes("Invalid input"), false);
+  });
+
+  it("trims a trailing space on a website URL", () => {
+    const result = memberSchema.safeParse({
+      ...base,
+      website: "https://ada.dev ",
+    });
+    assert.equal(result.success, true);
+    if (result.success) {
+      assert.equal(result.data.website.endsWith(" "), false);
+      assert.match(result.data.website, /^https:\/\/ada\.dev\/?$/);
+    }
+  });
+});
