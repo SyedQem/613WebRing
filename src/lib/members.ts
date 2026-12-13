@@ -107,6 +107,29 @@ const linkSchema = z.union(
   { error: linkUnionMessage },
 );
 
+/** Canonical spellings so near-duplicate tags share one chip. */
+const TAG_ALIASES: Record<string, string> = {
+  "artificial-intelligence": "ai",
+  fullstack: "full-stack",
+  "machine-learning": "ml",
+  "next-js": "nextjs",
+  "next.js": "nextjs",
+  "node-js": "nodejs",
+  "node.js": "nodejs",
+  postgresql: "postgres",
+  "react-js": "react",
+  "react.js": "react",
+};
+
+function normalizeTag(value: string): string {
+  const slug = value
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return TAG_ALIASES[slug] ?? slug;
+}
+
 export const memberSchema = z.object({
   /** Display name. Required. */
   name: plainText(80, 1),
@@ -117,7 +140,20 @@ export const memberSchema = z.object({
   /** Optional Ottawa neighbourhood or "Ottawa, ON". */
   location: plainText(60).optional(),
   /** Optional tags used by search & filtering. */
-  tags: z.array(plainText(24, 1)).max(10).optional(),
+  tags: z
+    .array(
+      plainText(24, 1)
+        .refine((value) => !value.includes(","), {
+          error: "cannot contain a comma",
+        })
+        .transform(normalizeTag)
+        .refine((value) => /[\p{L}\p{N}]/u.test(value), {
+          error: "must contain a letter or number",
+        }),
+    )
+    .max(10)
+    .optional()
+    .transform((tags) => (tags ? [...new Set(tags)] : tags)),
   /** Optional one-line bio (keep it short). */
   blurb: plainText(200).optional(),
   /** Optional avatar image URL. */
