@@ -33,6 +33,8 @@ jobs:
       - run: npm run build
       - name: Check widget v1 integrity
         run: node scripts/check-widget-sri.mjs
+      - name: Check the hop script is a module
+        run: node scripts/check-nav-hop.mjs
       - run: npm run check
 
   format:

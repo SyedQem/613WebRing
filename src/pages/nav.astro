@@ -18,14 +18,20 @@ const navList = members.map((m) => ({ key: m.key, website: m.website }));
     is:inline
     set:html={safeJson(navList)}
   />
-  <!-- If the bundled hop module never runs, show a link instead of spinning. -->
+  <!--
+    The hop module is deferred, so it runs after the document parses and
+    before DOMContentLoaded. Start the clock then, and wait 4s, or a slow
+    phone flashes "The hop did not start" before the redirect.
+  -->
   <script slot="head" is:inline>
-    setTimeout(function () {
-      var root = document.documentElement;
-      if (!root.hasAttribute("data-webring-hop")) {
-        root.setAttribute("data-webring-stuck", "true");
-      }
-    }, 2500);
+    document.addEventListener("DOMContentLoaded", function () {
+      setTimeout(function () {
+        var root = document.documentElement;
+        if (!root.hasAttribute("data-webring-hop")) {
+          root.setAttribute("data-webring-stuck", "true");
+        }
+      }, 4000);
+    });
   </script>
   <!--
     Not in the head slot. Astro leaves a slotted script as raw source, so this
