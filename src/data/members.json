@@ -132,5 +132,14 @@
     "location": "Ottawa, ON",
     "tags": ["embedded", "real-time", "systems", "c/c++", "c#", "java", "typescript", "python", "developer-tools", "apis"],
     "blurb": "I build application software and real-time/embedded systems."
-}
+},
+  {
+    "name": "Katness Chen",
+    "website": "https://portfolio.vizino.ai",
+    "role": "AI Software Engineer, AI Adoption Practitioner",
+    "location": "Ottawa, ON",
+    "tags": ["full-stack", "software", "saas", "freelance", "ai-adoption"],
+    "blurb": "Empower businesses to adopt AI effectively, responsibly, and strategically.",
+    "avatar": "https://portfolio.vizino.ai/images/avatar-notion.webp"
+  }
 ]
